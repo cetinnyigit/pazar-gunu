@@ -54,6 +54,26 @@ Altın paketleri ve gerçek satın alma, bulut kaydı.
 
 Sonunda `fark 0` yazmalı. Level verisi ya da prototipin kuralları değişirse beklenen sonuçlar `node test/uret.js <engine.js> 1` ile yeniden üretilir.
 
+## GitHub'da derlemek
+
+İki iş elle başlatılır, kendiliğinden hiçbir şey çalışmaz:
+
+| İş | Ne verir |
+|---|---|
+| **iOS derleme denetimi** (`ios-build.yml`) | iPhone sürümü derleniyor mu; yalnız günlükler. İmzasızdır, telefona kurulmaz |
+| **Android deneme APK'sı** (`android-build.yml`) | Seçilen kişinin hata ayıklama APK'sı ve günlükler |
+
+1. GitHub'da **Actions** sekmesinde soldan işi seç, **Run workflow** de.
+2. **Use workflow from** içinde derlenecek dalı, **Kimin sürümü** içinde kişiyi seç.
+3. Bitince çalıştırma sayfasının altındaki **Artifacts** bölümünden indir. Dosyalar 7 gün durur.
+
+**Önce `main`:** GitHub, "Run workflow" düğmesini yalnız iş dosyası varsayılan dalda (`main`) duruyorsa gösterir. Dosyalar bir kez `main`'e girdikten sonra başka dal da seçilebilir; o zaman seçilen daldaki sürüm çalışır, o dalda da aynı dosya ve betikler bulunmalıdır.
+
+- Depo herkese açıkken standart makineler ücretsizdir, ama GitHub'a giren herkes APK'yı ve günlükleri indirebilir. Depo özel yapılırsa dakikalar depo sahibinin kotasından düşer.
+- İmza anahtarı depoda yoktur, her çalıştırmada geçici bir tane üretilir. GitHub'dan inen APK, bilgisayarda alınanın ya da bir önceki indirilenin üstüne kurulmaz; eskisi kaldırılır ve **o sürümün kaydı silinir**.
+- Oyun ekran açılmadan denenir; görüntü, ses ve dokunma sınanmaz.
+- Godot sürümü `.github/godot-kur.sh` içindedir.
+
 ## İnce ayar
 
 Yazı çerçeveleri prototipten kalın ya da ince görünürse `ekran/cizim.gd` içindeki `KONTUR` sayısını değiştir.

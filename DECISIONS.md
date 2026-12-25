@@ -4,6 +4,11 @@ Kodu okuyunca nedeni anlaşılmayan, geri dönüşü pahalı ya da prototipten a
 
 Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **Prototip**.
 
+## 2026-12-26: GitHub'da derleme yalnız elle başlar ve sır taşımaz
+**Neden:** Depo herkese açık; her push'ta derleme gereksiz, imza anahtarı orada durmamalı.
+**Sonuç:** İşlerin yetkisi yalnız okumadır, action'lar commit özetiyle, Godot SHA-512 ile sabittir. iOS imzasız derlenir. Android her seferinde geçici anahtarla imzalanır, APK eskisinin üstüne kurulmaz.
+**Bekleyen:** Üstüne kurulsun istenirse hata ayıklama anahtarı GitHub gizli değişkeni olarak verilir.
+
 ## 2026-12-26: iOS profilleri Android ile aynı adları kullanır
 **Neden:** İki mağazada ve iki geliştiricide tek ad düzeni kalsın.
 **Sonuç:** Kimlikler ve görünen adlar Android'dekilerle aynıdır; Apple tarafında alınabildikleri doğrulanmadı, geçicidir. Görünen ad `project.godot` içindeki `config/name.ege` ve `config/name.yigit` ile gelir, çünkü iOS profilinde ad alanı yoktur. Profildeki `TEAMIDYOK0` yer tutucudur (Godot boş bırakmaz); gerçek Team ID `.claude/yerel.json` içinden gelir. Yayın kimliği kişisel hesapla kurulmaz, o hesaba bağlanabilir. Yalnız iPhone hedeflenir; iPad'de iPhone görünümüyle açılır.

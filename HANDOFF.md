@@ -30,6 +30,10 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 - Godot kaynağına göre: ses kesintisini ve arka planı motor yönetir, titreşim izin istemez, sessiz anahtarı oyunu susturur. Kayıt `Documents` içindedir, telefonun iCloud yedeğine girer (Android'de yedek kapalı).
 - iOS ikonu ve boş açılış resmi `ios/` klasöründedir (`.gdignore`, pakete girmez). İkonu `arac/aktar.mjs` yazar.
 
+## GitHub Actions
+`.github/workflows/` içinde iki elle başlatılan iş var, **hiç çalıştırılmadı**. Adımları temiz klonda, Windows'ta denendi (iOS derlemesi sahte Xcode ile). Çalışmaları için dosyalar önce `main`'e girmeli; ayrıntı `BENIOKU.md` "GitHub'da derlemek".
+Ekransız açılış nadiren "resources still in use at exit" verir (bir kez görüldü, sonraki 24 denemede çıkmadı; neden bulunamadı). `godot.mjs` yalnız bu durumda bir kez yineler.
+
 ## Bilgisayarı hazırlamak
 `node .claude/betik/ortam.mjs` neyin eksik olduğunu söyler.
 

@@ -1,6 +1,7 @@
 // Godot'yu bulur ve projenin sınavlarını koşar. Bağımlılığı yoktur.
 //   node .claude/betik/godot.mjs bul | ice-aktar | esitlik | kayit | acilis | hepsi
 // Godot sırayla şuralarda aranır: GODOT ortam değişkeni, .claude/yerel.json {"godot": "yol"}, PATH, bilinen klasörler.
+// GODOT_EKRANSIZ=1 açılışı pencere açmadan dener (GitHub Actions); çizim o zaman sınanmaz.
 // Çıkış: 0 geçti, 1 kaldı, 3 çalıştırılamadı (Godot yok ya da sürümü uymuyor). 3 hiçbir zaman "geçti" sayılmaz.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -47,7 +48,8 @@ function bul() {
 }
 
 const HATA = /SCRIPT ERROR|Parse Error|(^|\s)ERROR:|Failed to load script/;
-function kos(g, ad, arg, sart, sure) {
+// tekrar: hataların hepsi buna uyuyorsa sınav bir kez daha koşulur; ikincide de çıkarsa kalır.
+function kos(g, ad, arg, sart, sure, tekrar) {
   return new Promise(bitti => {
     const bas = Date.now(), c = spawn(g.y, arg, { cwd: KOK, windowsHide: true });
     let o = '', doldu = false, tamam = false;
@@ -59,6 +61,10 @@ function kos(g, ad, arg, sart, sure) {
       if (doldu) neden.push(`${sure} saniyede bitmedi`); else if (kod !== 0) neden.push(`çıkış kodu ${kod}`);
       if (sart && !m) neden.push('beklenen sonuç satırı yok');
       if (h.length) neden.push(`${h.length} hata satırı`);
+      if (tekrar && kod === 0 && h.length && neden.length === 1 && h.every(l => tekrar.test(l))) {
+        console.log(`YİNE   ${ad}: ${h[0].trim()}`);
+        return bitti(kos(g, ad, arg, sart, sure));
+      }
       const gecti = !neden.length, uyari = sat.filter(l => /WARNING:/.test(l)).length;
       console.log(`${gecti ? 'GEÇTİ ' : 'KALDI '} ${ad}: ${gecti ? m?.[0] || 'hata yok' : neden.join(', ')} (${((Date.now() - bas) / 1000).toFixed(1)} sn${uyari ? `, ${uyari} uyarı` : ''})`);
       if (!gecti) console.log((h.length ? h.slice(0, 15) : sat.filter(Boolean).slice(-15)).map(l => '    ' + l).join('\n'));
@@ -68,11 +74,14 @@ function kos(g, ad, arg, sart, sure) {
   });
 }
 
+const EKRANSIZ = process.env.GODOT_EKRANSIZ === '1';
+// Ekransız kapanışta ses iş parçacığı seyrek olarak geç bırakıyor. Gerçek sızıntı ikinci koşuda da çıkar.
+const GEC_BIRAKMA = /resources still in use at exit/;
 const IS = {
   'ice-aktar': g => kos(g, 'içe aktarma', ['--headless', '--path', '.', '--import'], null, 420),
   esitlik: g => kos(g, 'esitlik.gd', ['--headless', '--path', '.', '-s', 'res://test/esitlik.gd'], /durum [1-9]\d*, fark 0(?!\d)/, 180),
   kayit: g => kos(g, 'kayit.gd', ['--headless', '--path', '.', '-s', 'res://test/kayit.gd'], /kayit [1-9]\d*, hata 0(?!\d)/, 180),
-  acilis: g => kos(g, 'açılış', ['--path', '.', '--quit-after', '600'], null, 120),
+  acilis: g => kos(g, EKRANSIZ ? 'açılış (ekransız)' : 'açılış', [...(EKRANSIZ ? ['--headless'] : []), '--path', '.', '--quit-after', '600'], null, 120, EKRANSIZ ? GEC_BIRAKMA : null),
 };
 if (is !== 'bul' && is !== 'hepsi' && !IS[is]) { console.log('Bilinmeyen iş: ' + is); process.exit(1); }
 const g = bul();

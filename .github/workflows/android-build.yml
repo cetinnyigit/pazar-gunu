@@ -1,0 +1,108 @@
+# Hata ayıklama APK'sı alır. Yalnız elle başlatılır; APK çalıştırma sayfasındaki "Artifacts" bölümünden iner.
+# İmza anahtarı depoda yoktur, her çalıştırmada geçici bir tane üretilir. Bu yüzden APK, başka bir yerde alınmış
+# aynı adlı sürümün üstüne kurulmaz. Nasıl çalıştırılır: BENIOKU.md "GitHub'da derlemek"
+name: Android deneme APK'sı
+
+on:
+  workflow_dispatch:
+    inputs:
+      kim:
+        description: Kimin sürümü
+        type: choice
+        options: [ege, yigit]
+        default: ege
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GODOT_EKRANSIZ: '1'
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # denetim.mjs prototip/ klasörünü ana dalla karşılaştırır.
+          fetch-depth: 0
+
+      - name: Godot önbelleği
+        id: onbellek
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-linux-${{ hashFiles('.github/godot-kur.sh') }}
+
+      - name: Godot 4.7.2 ve Android kalıbı
+        timeout-minutes: 8
+        run: bash .github/godot-kur.sh linux
+
+      # Derleme kalsa da indirilenler bir sonraki çalıştırmada hazır olsun.
+      - name: Önbelleğe yaz
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: ${{ steps.onbellek.outputs.cache-primary-key }}
+
+      # JDK 17 ve Android SDK makinede hazır gelir; Godot yerlerini Editör Ayarları'ndan okur.
+      - name: Ortam
+        env:
+          KIM: ${{ inputs.kim }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gunluk" "$RUNNER_TEMP/cikti" ~/.config/godot
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_HOME_17_X64" "$ANDROID_HOME" > ~/.config/godot/editor_settings-4.7.tres
+          printf '{"gelistirici": "%s", "cikti": "%s"}\n' "$KIM" "$RUNNER_TEMP/cikti" > .claude/yerel.json
+          node .claude/betik/ortam.mjs 2>&1 | tee "$RUNNER_TEMP/gunluk/ortam.log"
+
+      - name: Godot'suz denetimler
+        run: |
+          node .claude/betik/denetim.mjs 2>&1 | tee "$RUNNER_TEMP/gunluk/denetim.log"
+          node .claude/betik/esitlik.mjs 2>&1 | tee "$RUNNER_TEMP/gunluk/esitlik.log"
+
+      - name: Godot sınavları
+        timeout-minutes: 6
+        run: node .claude/betik/godot.mjs hepsi 2>&1 | tee "$RUNNER_TEMP/gunluk/sinavlar.log"
+
+      - name: APK al ve doğrula
+        timeout-minutes: 6
+        run: node .claude/betik/apk.mjs 2>&1 | tee "$RUNNER_TEMP/gunluk/apk.log"
+
+      - name: Özet
+        if: always()
+        run: |
+          { echo '### Android deneme APK'"'"'sı'; echo '```'; grep -hE '^(GEÇTİ|KALDI|BAK|SONUÇ)' "$RUNNER_TEMP"/gunluk/*.log || echo 'Sonuç satırı yok, günlüklere bak'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: APK'yı sakla
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pazar-gunu-${{ inputs.kim }}-debug-apk-${{ github.run_number }}
+          path: ${{ runner.temp }}/cikti/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Günlükleri sakla
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-gunluk-${{ inputs.kim }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/gunluk/*.log
+          if-no-files-found: warn
+          retention-days: 7

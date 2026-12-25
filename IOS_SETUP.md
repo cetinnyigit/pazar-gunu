@@ -63,7 +63,7 @@ Sonra:
 7. Zincir gösterisi ve harita kaydırma akıcı mı, telefon ısınıyor mu?
 
 ## Mac yoksa
-Fiyatlar 26 Aralık 2026'da resmi sayfalardan okundu. Hiçbiri kurulmadı ve başlatılmadı.
+Fiyatlar 26 Aralık 2026'da resmi sayfalardan okundu. GitHub için imzasız derleme işi hazırdır (`.github/workflows/ios-build.yml`), **henüz hiç çalıştırılmadı**; nasıl başlatılacağı `BENIOKU.md` "GitHub'da derlemek" bölümündedir. Codemagic kurulmadı.
 
 | | GitHub Actions | Codemagic |
 |---|---|---|

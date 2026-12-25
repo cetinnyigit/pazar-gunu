@@ -100,9 +100,12 @@ if (is === 'proje') { console.log('SONUÇ: GEÇTİ. Xcode projesi hazır; derlen
 // ---- derleme (yalnız Mac) ----
 const yap = sec === yayin ? 'Release' : 'Debug', dd = path.join(klasor, 'derleme'), gunluk = path.join(klasor, 'xcodebuild.log'), app = path.join(dd, `Build/Products/${yap}-iphoneos/${AD}.app`);
 fs.rmSync(app, { recursive: true, force: true });
-const x = cal('xcodebuild', ['-project', path.join(klasor, AD + '.xcodeproj'), '-scheme', AD, '-configuration', yap, '-destination', 'generic/platform=iOS', '-derivedDataPath', dd,
-  ...(is === 'cihaz' ? ['-allowProvisioningUpdates'] : ['CODE_SIGNING_ALLOWED=NO']), 'build'], 1800);
-fs.writeFileSync(gunluk, x.o);
+// Günlük derleme sürerken yazılır; iş yarıda kesilirse de elde kalır.
+const fd = fs.openSync(gunluk, 'w');
+const d = spawnSync('xcodebuild', ['-project', path.join(klasor, AD + '.xcodeproj'), '-scheme', AD, '-configuration', yap, '-destination', 'generic/platform=iOS', '-derivedDataPath', dd,
+  ...(is === 'cihaz' ? ['-allowProvisioningUpdates'] : ['CODE_SIGNING_ALLOWED=NO']), 'build'], { stdio: ['ignore', fd, fd], timeout: 1800000 });
+fs.closeSync(fd);
+const x = { ok: !d.error && d.status === 0, o: (oku(gunluk) + (d.error ? '\n' + d.error.message : '')).trim() };
 if (!x.ok || !fs.existsSync(app)) dur(1, `Xcode derleyemedi. Tamamı: ${gunluk}\n` + (x.o.split('\n').filter(l => /error:|No Account|No profiles|FAILED/.test(l)).slice(0, 12).join('\n') || x.o.split('\n').slice(-15).join('\n')));
 const gelen = cal('plutil', ['-extract', 'CFBundleIdentifier', 'raw', path.join(app, 'Info.plist')]).o, son = [sat(gelen === kimlik, 'uygulama kimliği', gelen)];
 if (is === 'cihaz') {

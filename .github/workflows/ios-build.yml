@@ -1,0 +1,98 @@
+# iPhone sürümü derleniyor mu? Yalnız elle başlatılır. Apple hesabı ya da sertifika istemez.
+# Çıkan uygulama imzasızdır, telefona kurulmaz; o yüzden yalnız günlükler saklanır. Kurulum: IOS_SETUP.md
+# macOS dakikası özel depoda ücretsiz kotadan düşer. Nasıl çalıştırılır: BENIOKU.md "GitHub'da derlemek"
+name: iOS derleme denetimi
+
+on:
+  workflow_dispatch:
+    inputs:
+      kim:
+        description: Kimin sürümü
+        type: choice
+        options: [ege, yigit]
+        default: ege
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  derle:
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      GODOT_EKRANSIZ: '1'
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # denetim.mjs prototip/ klasörünü ana dalla karşılaştırır.
+          fetch-depth: 0
+
+      - name: Godot önbelleği
+        id: onbellek
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: godot-mac-${{ hashFiles('.github/godot-kur.sh') }}
+
+      - name: Godot 4.7.2 ve iOS kalıbı
+        timeout-minutes: 8
+        run: bash .github/godot-kur.sh mac
+
+      # Derleme kalsa da indirilenler bir sonraki çalıştırmada hazır olsun.
+      - name: Önbelleğe yaz
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/godot
+            ~/Library/Application Support/Godot/export_templates
+          key: ${{ steps.onbellek.outputs.cache-primary-key }}
+
+      - name: Ortam
+        env:
+          KIM: ${{ inputs.kim }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/gunluk" "$RUNNER_TEMP/cikti"
+          printf '{"gelistirici": "%s", "cikti": "%s"}\n' "$KIM" "$RUNNER_TEMP/cikti" > .claude/yerel.json
+          { node .claude/betik/ortam.mjs; xcodebuild -version; xcodebuild -showsdks; } 2>&1 | tee "$RUNNER_TEMP/gunluk/ortam.log"
+
+      - name: Godot'suz denetimler
+        run: |
+          node .claude/betik/denetim.mjs 2>&1 | tee "$RUNNER_TEMP/gunluk/denetim.log"
+          node .claude/betik/esitlik.mjs 2>&1 | tee "$RUNNER_TEMP/gunluk/esitlik.log"
+
+      - name: Godot sınavları
+        timeout-minutes: 6
+        run: node .claude/betik/godot.mjs hepsi 2>&1 | tee "$RUNNER_TEMP/gunluk/sinavlar.log"
+
+      - name: Xcode projesi ve imzasız derleme
+        timeout-minutes: 12
+        run: node .claude/betik/ios.mjs derle 2>&1 | tee "$RUNNER_TEMP/gunluk/ios.log"
+
+      - name: Özet
+        if: always()
+        run: |
+          { echo '### iOS derleme denetimi'; echo '```'; grep -hE '^(GEÇTİ|KALDI|BAK|SONUÇ)' "$RUNNER_TEMP"/gunluk/*.log || echo 'Sonuç satırı yok, günlüklere bak'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Günlükleri sakla
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-gunluk-${{ inputs.kim }}-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/gunluk/*.log
+            ${{ runner.temp }}/cikti/*/*.log
+          if-no-files-found: warn
+          retention-days: 7

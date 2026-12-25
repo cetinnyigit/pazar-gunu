@@ -1056,6 +1056,11 @@ static func _sec(s, d, k):
 	return o
 
 
+## Pazarcı, varılan en ileri bölgenin şehrinde ya da daha önceki bir şehirdeyse seçilebilir.
+static func pazarci_acik(kim, semt):
+	return CHARS[kim].city <= SEMT[semt].city
+
+
 ## team: bölgeye girerken eldeki ekip. choose > 0 ise yeni yolculukta eski ekipten (from) o kadar çırak seçilecek.
 static func create(chr, semt = 0, team = []):
 	var rules = []

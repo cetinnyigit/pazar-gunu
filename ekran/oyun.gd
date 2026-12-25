@@ -14,7 +14,7 @@ const TUR_RENK = {"hasilat": "3da32d", "siparis": "7a3fc4", "sure": "f2551f", "k
 var S = null
 ## Ekranda görünen durum: zincir oynarken Motor'un bitmiş hâlinin gerisinden gelir.
 var gor = null
-var hazine = {"coins": 100, "bag": {"kepce": 1, "eldiven": 1, "simit": 1, "karpuz": 1}, "stars": {}, "combos": {}, "games": 0}
+var hazine = {"coins": 100, "bag": {"kepce": 1, "eldiven": 1, "simit": 1, "karpuz": 1}, "stars": {}, "combos": {}, "games": 0, "open": 0}
 ## Bölge bittiğinde ya da baştan başladığında sıradaki oyun; pencere kapanınca S'nin yerine geçer.
 var sirada = null
 var taslak = null
@@ -23,6 +23,9 @@ var kart = null
 var tutulan = []
 
 # ---- ekranın durumu ----
+## "giris" ya da "level"
+var ekran = "giris"
+var giris = null
 var sn = 0.0
 var mesgul = false
 var hizli = false
@@ -80,11 +83,38 @@ func _ready():
 		k.clip_contents = ad == "tahta"
 		add_child(k)
 		katmanlar[ad] = k
+	giris = Control.new()
+	giris.set_script(load("res://ekran/giris.gd"))
+	giris.sahip = self
+	add_child(giris)
 	yukle()
-	if S == null:
-		yeni_bolge(0, "cemile")
 	olc()
 	get_viewport().size_changed.connect(olc)
+	giris_ac()
+
+
+# ---- ekran geçişi ----
+func giris_ac():
+	if sirada != null:
+		S = sirada
+		sirada = null
+	ekran = "giris"
+	kart = null
+	pencere = null
+	basili = ""
+	for ad in katmanlar:
+		katmanlar[ad].visible = false
+	giris.ac()
+	Ses.muzik(true, Motor.CITY[Motor.SEMT[S.semt].city if S != null else 0].id)
+
+
+## Harita gelene kadar girişten doğrudan levele geçilir.
+func levele():
+	ekran = "level"
+	giris.visible = false
+	for ad in katmanlar:
+		katmanlar[ad].visible = true
+	Ses.muzik(false)
 	gir()
 
 
@@ -97,7 +127,7 @@ func _notification(ne):
 func kaydet():
 	var f = FileAccess.open(KAYIT, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"surum": 1, "S": sirada if sirada != null else S, "hazine": hazine, "taslak": taslak, "ses": Ses.efekt_acik, "soz": Ses.soz_acik})
+		f.store_var({"surum": 2, "S": sirada if sirada != null else S, "hazine": hazine, "taslak": taslak, "ses": Ses.efekt_acik, "soz": Ses.soz_acik, "muzik": Ses.muzik_acik})
 		f.close()
 
 
@@ -109,17 +139,21 @@ func yukle():
 		return
 	var d = f.get_var()
 	f.close()
-	if not (d is Dictionary) or d.get("surum", 0) != 1:
+	if not (d is Dictionary) or not d.get("surum", 0) in [1, 2]:
 		return
 	S = d["S"]
 	hazine = d["hazine"]
 	taslak = d["taslak"]
 	Ses.efekt_acik = d["ses"]
 	Ses.soz_acik = d["soz"]
+	# Birinci sürümde müzik ayarı ve varılan bölge yoktu.
+	Ses.muzik_acik = d.get("muzik", true)
+	hazine["open"] = maxi(hazine.get("open", 0), S.semt if S != null else 0)
 
 
 func yeni_bolge(semt, kim, ekip = []):
 	sirada = Motor.create(kim, semt, ekip)
+	hazine.open = maxi(hazine.open, semt)
 	sirada.live = false
 	taslak = null
 	hazine.games += 1
@@ -149,7 +183,7 @@ func olc():
 	var kx = (b.x - (c * 6 + 20)) / 2.0
 	var ky = y + 134
 	yer = {
-		"c": c, "w": w, "x": x, "en": b.x, "boy": b.y,
+		"c": c, "w": w, "x": x, "en": b.x, "boy": b.y, "ust_pay": ust, "alt_pay": alt,
 		"hud": Rect2(x, y, w, 76), "hesap": Rect2(x, y + 82, w, 46),
 		"kx": kx, "tente": ky, "kasa": Rect2(kx, ky + kasa_y, c * 6 + 20, tezgah),
 		"sira": Rect2(kx + 10, ky + kasa_y + 3, c * 6, ondeki),
@@ -161,6 +195,8 @@ func olc():
 		katmanlar[ad].size = b
 	katmanlar["tahta"].size = yer.tahta.size
 	katmanlar["tahta"].pivot_offset = Vector2()
+	if ekran == "giris":
+		giris.olc()
 
 
 # ---- zaman ----
@@ -194,6 +230,10 @@ func dalga(sure):
 func _process(d):
 	d = minf(d, 0.5)
 	sn += d
+	if pencere != null:
+		pencere.t += d
+	if ekran != "level":
+		return
 	var kalan = []
 	for q in animler:
 		q.t += d
@@ -221,8 +261,6 @@ func _process(d):
 				kart_bitti()
 		elif kart.sure > 0 and kart.t > kart.sure:
 			kart_kapat()
-	if pencere != null:
-		pencere.t += d
 	oneri_bak()
 	var sx = 0.0
 	var sy = 0.0
@@ -568,6 +606,15 @@ func bilgi_yazisi():
 
 # ---- dokunma ----
 func _input(e):
+	if ekran == "giris":
+		if e is InputEventScreenTouch and e.index == 0:
+			if e.pressed:
+				giris.dokun(e.position)
+			else:
+				giris.birak(e.position)
+		elif e is InputEventScreenDrag and e.index == 0:
+			giris.surukle(e.position)
+		return
 	if e is InputEventScreenTouch and e.index == 0:
 		if e.pressed:
 			dokun(e.position)
@@ -1430,8 +1477,10 @@ func ayarlar():
 	pencere_ac([
 		["baslik", Dil.t("ui.settings")],
 		["dugme", "ses", Dil.t("ui.sound") + ": " + Dil.t("ui.on" if Ses.efekt_acik else "ui.off"), -2],
+		["dugme", "muzik", Dil.t("ui.music") + ": " + Dil.t("ui.on" if Ses.muzik_acik else "ui.off"), -2],
 		["dugme", "soz", Dil.t("ui.voice") + ": " + Dil.t("ui.on" if Ses.soz_acik else "ui.off"), -2],
 		["dugme", "bastan", Dil.t("ui.again1"), -2],
+		["dugme", "girise", Dil.t("ui.changeChar"), -2],
 		["sira", ["kapat", Dil.t("ui.close"), 1]],
 	])
 
@@ -1595,6 +1644,13 @@ func bas(ad):
 			kaydet()
 			ayarlar()
 			Ses.soyle(S.char, "c3")
+		"muzik":
+			Ses.muzik_acik = not Ses.muzik_acik
+			kaydet()
+			ayarlar()
+		"girise":
+			kaydet()
+			giris_ac()
 		"bastan":
 			pencere_ac([["baslik", Dil.t("ui.sure1")], ["yazi", Dil.t("ui.sure1P", {"n": S.lives - 1}) if S.lives > 1 else Dil.t("ui.sure1L")], ["sira", ["kapat", Dil.t("ui.cancel"), 0], ["birak", Dil.t("ui.start"), 1]]])
 		"birak":

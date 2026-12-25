@@ -20,6 +20,8 @@ static var kutular = {}
 static var titan = null
 static var baloo = null
 static var ince = null
+## Titan One yazının dikey ortası, boyuna oranla. Yedek yazı tipi bağlanınca Godot ölçüyü büyüttüğü için önceden alınır.
+static var titan_orta = 0.0
 static var renkler = []
 ## Sarsıntı ve büyüme gibi, çizilen her şeye uygulanan ortak dönüşüm.
 static var taban = Transform2D()
@@ -29,6 +31,8 @@ static func kur():
 	titan = load("res://font/TitanOne.ttf")
 	baloo = load("res://font/Baloo2-Bold.ttf")
 	ince = load("res://font/Baloo2-Medium.ttf")
+	titan.fallbacks = []
+	titan_orta = (titan.get_ascent(100) - titan.get_descent(100)) / 200.0
 	titan.fallbacks = [baloo]
 	renkler = JSON.parse_string(FileAccess.get_file_as_string("res://veri/renkler.json"))
 
@@ -44,7 +48,7 @@ static func su(sehir, i):
 
 static func doku(ad):
 	if not resimler.has(ad):
-		resimler[ad] = load("res://gorsel/" + ad + (".jpg" if ad == "sahne" else ".png"))
+		resimler[ad] = load("res://gorsel/" + ad + (".jpg" if ad == "sahne" or ad == "giris/zemin" else ".png"))
 	return resimler[ad]
 
 
@@ -152,7 +156,8 @@ static func yazi(ci, metin, x, y, boy, renk, hiza = 0, kontur = 0.0, font = null
 		sol = x
 	elif hiza > 0:
 		sol = x - g
-	var p = Vector2(sol, y + (f.get_ascent(b) - f.get_descent(b)) / 2.0)
+	var orta = titan_orta * b if f == titan else (f.get_ascent(b) - f.get_descent(b)) / 2.0
+	var p = Vector2(sol, y + orta)
 	if kontur > 0:
 		var k = kontur_renk if kontur_renk != null else Color(INK.r, INK.g, INK.b, renk.a)
 		ci.draw_string_outline(f, p, metin, HORIZONTAL_ALIGNMENT_LEFT, -1, b, int(round(kontur * KONTUR)), k)

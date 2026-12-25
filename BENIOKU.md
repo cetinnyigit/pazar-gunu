@@ -1,6 +1,6 @@
 # Pazar Günü, Godot sürümü
 
-Godot 4.7 projesi. Prototipin level ekranı ve bütün kuralları taşındı.
+Godot 4.7 projesi. Prototipin giriş ekranı, level ekranı ve bütün kuralları taşındı.
 
 ## Açmak
 
@@ -24,7 +24,7 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 | Klasör | İçinde ne var |
 |---|---|
 | `kural/` | Oyun kuralları (`motor.gd`) ve 100 level (`leveller.gd`). Ekrandan bağımsız. |
-| `ekran/` | Level ekranı (`oyun.gd`), çizim araçları (`cizim.gd`), parçacık ve kombo sözü (`efekt.gd`) |
+| `ekran/` | Giriş ekranı (`giris.gd`), level ekranı (`oyun.gd`), çizim araçları (`cizim.gd`), parçacık ve kombo sözü (`efekt.gd`) |
 | `veri/` | Türkçe metinler, çırak yazıları, ürün renkleri |
 | `ses/` | Efektler, pazarcı sesleri, şehir müzikleri |
 | `test/` | Kuralların prototiple aynı olduğunu denetleyen sınav |
@@ -35,11 +35,12 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 - 100 level, 6 şehrin ürünleri, 40 çırak, 27 gizli kombo, 8 pazarcının özelliği
 - Zincir gösterisi, özel ürünler, engeller, 5 hedef türü, süreli level, zabıta kuralları
 - Açılış kartı, çırak seçimi, yeni yolculukta ekip seçimi, 3 can, +5 hamle, 4 güç
+- Giriş ekranı, pazarcı seçimi ve şehre göre menü müziği
 - Kendiliğinden kayıt
 
 ## Henüz olmayanlar
 
-Giriş ekranı ve pazarcı seçimi, harita ve yıldız kapıları, eski level tekrarı, dükkân, rehber ve çırak örnekleri, kombo defteri, müzik, renk körü modu ve öteki görünüm ayarları. Harita gelene kadar bölgeler yıldız istemeden sırayla açılır, gücü biten düğmeye basınca küçük bir satın alma penceresi çıkar.
+Harita ve yıldız kapıları, eski level tekrarı, dükkân, kayıt kodu, rehber ve çırak örnekleri, kombo defteri, renk körü modu ve öteki görünüm ayarları. Harita gelene kadar bölgeler yıldız istemeden sırayla açılır, gücü biten düğmeye basınca küçük bir satın alma penceresi çıkar. Girişteki "Haritaya çık" doğrudan leveli açar, girişe ayarlardaki "Pazarcı değiştir" ile dönülür.
 
 ## Kuralların sınavı
 

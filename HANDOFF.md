@@ -10,13 +10,15 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 | | | | |
 
 ## Durum (2026-12-25)
-- 1-5. işler bitti, sıradaki 6: Android paketi.
+- 1-5. işler bitti, 6. iş (Android paketi) sürüyor: hata ayıklama APK'sı alındı, içeriği ve imzası doğrulandı. **Gerçek telefonda henüz denenmedi.**
 - Godot'suz denetimler geçiyor: eşlik fark 0 (30 oyun, 1047 durum), 100 level ve kural sabitleri prototiple aynı.
 - Godot 4.7.2 ile bütün sınavlar geçti: içe aktarma, `esitlik.gd` fark 0, `kayit.gd` hata 0, açılış.
 - Masaüstünde giriş, harita, level, hamle, kazanma, çırak seçimi, dükkân, ayarlar, defter rehber ve "Hamlen bitti" penceresi açıldı. Telefonda, sesle, çırağı yerleştirmede ve bölge sonunda denenmedi.
 
 ## 6. iş için kaynaktan görülenler
-- `export_presets.cfg` yok. Kurulunca: titreşim izni, `*.json` süzgeci, arm64, hedef API düzeyi.
+- APK: `godot --headless --path . --export-debug "Android" <depo dışında bir yol>.apk`. Ayar `export_presets.cfg` içinde: arm64, API 24-36, tek izin titreşim. JDK ve SDK yolu Godot'nun Editör Ayarları'na yazılır, depoya girmez.
+- Hata ayıklama anahtarını her bilgisayarda Godot kendisi üretir. İki geliştiricinin APK'sı birbirinin üstüne kurulmaz; önce eski sürüm kaldırılır, kayıt silinir.
+- Telefonun kendi yedeği (`user_data_backup/allow`) kapalı, kararı 6. işte verilecek.
 - `oyun.gd` `_notification` arka plana geçişi işliyor, geri dönüşü (`APPLICATION_RESUMED`) işlemiyor. Aramadan sonra ses telefonda denenmeli.
 - Üç katman her karede yeniden çiziliyor (`oyun.gd` `_process`), durgun ekranda da. Telefonda ölçülmeden değiştirilmesin.
 - Küçük ekran düzeltildi (`Gorunum.ekran_olcegi`): bir birim bir dp. 240x426 ile 768x1000 arasında sekiz boyda denendi, Mi Note 10 Lite kendi dp ölçüsünde (393x851). Android'in yoğunluk değeri ve güvenli alan gerçek telefonda doğrulanmalı.
@@ -27,7 +29,7 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 | Araç | Gerekli mi |
 |---|---|
 | Godot **4.7.2** Standard (4.8 değil, bak `DECISIONS.md`) | Evet |
-| 4.7.2 dışa aktarma kalıpları, JDK 17, Android SDK | 6. işte |
+| 4.7.2 dışa aktarma kalıpları, JDK 17, Android SDK (platform-tools, build-tools 35.0.1) | APK almak için |
 | Playwright | Yalnız `arac/aktar.mjs` koşulacaksa |
 | gdtoolkit | İsteğe bağlı |
 

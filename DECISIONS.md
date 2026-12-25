@@ -4,6 +4,10 @@ Kodu okuyunca nedeni anlaşılmayan, geri dönüşü pahalı ya da prototipten a
 
 Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **Prototip**.
 
+## 2026-12-25: Android paket adı `com.pazargunu.oyun` (geçici, onay bekliyor)
+**Neden:** Godot'nun `com.example` adı Play'de kabul edilmez, denemeler için bir ad gerekliydi.
+**Sonuç:** Mağazaya ilk yüklemeden sonra bir daha değiştirilemez; yüklemeden önce iki geliştirici onaylar. Ad değişirse telefondaki deneme kaydı yeni sürüme geçmez.
+
 ## 2026-12-25: Bir birim bir dp'dir, tuval 390'a sabit değil
 **Neden:** `expand` kısa ekranda her şeyi birlikte küçültüyordu: 320x568'de 48'lik düğme 32 oluyordu. Prototipte düğme aynı kalır, tahta küçülür.
 **Sonuç:** Ölçeği `Gorunum.ekran_olcegi` verir (Android'de `screen_get_dpi() / 160`; `screen_get_scale` orada yuvarlanır). `project.godot` içinde `stretch` ayarı yoktur, geri konmaz. Kısa ekran ölçüleri `Gorunum.kisa(660)` ve `kisa(700)`, prototipin `max-height` kurallarıdır.

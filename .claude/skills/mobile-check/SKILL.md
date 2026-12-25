@@ -22,7 +22,7 @@ Hedef: $ARGUMENTS
 - **İzinler:** oyunun bugün ihtiyacı yalnız titreşimdir; INTERNET satın alma ve reklamla gelir.
 
 ## 3. Android paketi (ayar ve SDK varsa)
-Komut biçimi Godot belgesindendir, bu projede henüz denenmedi: `"<godot>" --headless --path . --export-debug "<ayar adı>" <çıktı>.apk`. Çıktı `.gitignore` içindedir. İmza anahtarı ve parola depoya yazılmaz.
+`"<godot>" --headless --path . --export-debug "Android" <çıktı>.apk` (denendi). Çıktı depo dışına yazılır; yanında `.idsig` de oluşur. Sonra SDK `build-tools` içindeki araçlarla doğrula: `aapt2 dump permissions` yalnız VIBRATE, `apksigner verify --verbose`, `zipalign -c -P 16 4`. İmza anahtarı ve parola depoya yazılmaz.
 Yayın paketi arm64-v8a içerir, hedef API düzeyi Play'in o günkü koşulunu karşılar. 31 Ağustos 2026'dan beri yeni uygulamada API 36 istenir; 16 KB bellek sayfası desteği de koşuldur. İkisini o gün resmi sayfadan doğrula: developer.android.com/google/play/requirements/target-sdk ve developer.android.com/guide/practices/page-sizes.
 
 ## 4. Gerçek telefonda (insan dener)

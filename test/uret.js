@@ -1,0 +1,15 @@
+// Prototipin kurallarıyla sınav oyununu oynar, sonuçları test/beklenen.json dosyasına yazar. node test/uret.js <engine.js> <oyun sayısı>
+const fs=require('fs'),path=require('path'),Module=require('module');const f=path.resolve(process.argv[2]),N=+process.argv[3]||2;
+let src=fs.readFileSync(f,'utf8');const a="return o.sort(() => Math.random() - .5);";if(!src.includes(a))throw'karıştırma satırı değişmiş';
+// Tarayıcının sıralama yöntemine bağlı karıştırma yerine iki tarafta da aynı karıştırma
+src=src.replace(a,"for (let i = 2; i > 0; i--) { const j = ri(i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o;");
+const m=new Module(f);m.filename=f;m.paths=Module._nodeModulePaths(path.dirname(f));m._compile(src,f);const E=m.exports;
+let t=0;Math.random=()=>{t=t*16807%2147483647;return t/2147483647};const ri=k=>Math.floor(Math.random()*k),flat=x=>x.flat();
+const ozet=(S,adim)=>{const h=E.goal(S);return[S.total,S.moves,S.clock,flat(S.board),flat(S.queue),flat(S.mud),[...S.sold],[S.got.kasa,S.got.camur],[...S.prev],[...S.heat],[S.banned,S.sealed,S.star],[h.n||0,h.got||0],(h.want||[]).map(w=>[w.c,w.n,w.got]),S.slots.map(q=>q?[q.id,q.lv,q.grow]:[]),E.stars(S),E.moves(S.board).length,E.pairs(S).length,adim]};
+const coz=(S,o)=>{const a=[];for(const e of E.resolve(S,o)){if(e.bonus)a.push([e.bonus,e.p,e.m]);else if(e.after)a.push([e.hops?'sinek':e.spread?'curuk':e.gift?'hediye':e.drift?'akinti':'ruzgar',flat(S.board)]);else a.push([e.step,e.p,e.m,e.p0,e.m0,e.groups.reduce((x,g)=>x+g.trigs.length,0),e.hits.length,e.made.length,e.blasts.length,flat(S.board)])}return a};
+const oyna=(tohum,semt,ch)=>{const out=[];t=tohum;const team=[];for(let i=0;i<6;i++){const id=1+ri(40);let v=ri(5)===0;if(team.some(q=>q&&q.id===id))v=true;team.push(v?null:{id,lv:1+ri(3),grow:ri(9)})}
+ const S=E.create(ch,semt,team);if(S.choose){const k=[];S.from.forEach((q,i)=>{if(q&&k.length<3)k.push(i)});E.carry(S,k)}if(ri(2))S.slots=E.copy(team);S.purse=ri(700);out.push(ozet(S,[]));
+ for(let tur=0;tur<3;tur++){S.day=ri(E.SEMT[semt].len);E.startDay(S);out.push(ozet(S,[]));for(let h=0;h<9;h++){let a;const tip=ri(8);if(tip===0){const y=ri(7),x=ri(6);a=coz(S,{smash:ri(2)?E.area(y,x):[[y,x]]})}else{let m=E.moves(S.board);if(!m.length){E.deal(S,true);m=E.moves(S.board)}if(!m.length)break;const q=m[ri(m.length)];E.swap(S.board,...q);if(tip===1)a=coz(S,{swap:q,free:true});else{if(S.timed)S.clock-=3.5;else S.moves--;a=coz(S,{swap:q});S.used++}}out.push(ozet(S,a))}
+  if(ri(3)===0){E.retry(S);out.push(ozet(S,[]))}const o=E.offer(S),c=ri(6),f=E.fits(S,o[0],c),k=E.sparks(S,o[0],c);out.push([o,f==null?-1:+f,k?k.id:'']);E.place(S,o[0],c)}return out};
+const oyunlar=[];let n=1;for(let r=0;r<N;r++)for(let s=0;s<E.SEMT.length;s++)for(const c of Object.keys(E.CHARS)){const tohum=n*7919+13;n++;oyunlar.push({tohum,semt:s,chr:c,satir:oyna(tohum,s,c)})}
+fs.writeFileSync(process.argv[4]||path.join(__dirname,'beklenen.json'),JSON.stringify(oyunlar));console.log(oyunlar.length,'oyun,',oyunlar.reduce((a,o)=>a+o.satir.length,0),'durum');

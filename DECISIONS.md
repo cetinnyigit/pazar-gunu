@@ -12,6 +12,7 @@ Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **P
 ## 2026-12-26: GitHub'da derleme yalnız elle başlar ve sır taşımaz
 **Neden:** Depo herkese açık; her push'ta derleme gereksiz, imza anahtarı orada durmamalı.
 **Sonuç:** İşlerin yetkisi yalnız okumadır, action'lar commit özetiyle, Godot SHA-512 ile sabittir. iOS imzasız derlenir. Android her seferinde geçici anahtarla imzalanır, APK eskisinin üstüne kurulmaz.
+**Ek:** iOS işi `feature/ege-development` dalına push ile de başlar; `main`'e girmeden denenebilsin diye. Dal birleşince bu tetikleyici kaldırılır.
 **Bekleyen:** Üstüne kurulsun istenirse hata ayıklama anahtarı GitHub gizli değişkeni olarak verilir.
 
 ## 2026-12-26: iOS profilleri Android ile aynı adları kullanır

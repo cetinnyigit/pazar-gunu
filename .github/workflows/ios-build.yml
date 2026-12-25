@@ -1,9 +1,12 @@
-# Gerçek iPhone (arm64) için imzasız IPA alır. Yalnız elle başlatılır. Apple hesabı ya da sertifika istemez.
+# Gerçek iPhone (arm64) için imzasız IPA alır. Elle ya da feature/ege-development dalına push ile başlar. Apple hesabı ya da sertifika istemez.
 # IPA olduğu gibi kurulmaz; Windows'ta Sideloadly ile kendi Apple hesabınla yeniden imzalanır. Adımlar: IOS_SETUP.md
 # macOS dakikası özel depoda ücretsiz kotadan düşer. Nasıl çalıştırılır: BENIOKU.md "GitHub'da derlemek"
 name: iOS deneme IPA'sı
 
 on:
+  # Dosya main'e girmeden de denenebilsin diye; yalnız bu dal, kişi ege sayılır.
+  push:
+    branches: [feature/ege-development]
   workflow_dispatch:
     inputs:
       kim:
@@ -62,7 +65,7 @@ jobs:
 
       - name: Ortam
         env:
-          KIM: ${{ inputs.kim }}
+          KIM: ${{ inputs.kim || 'ege' }}
         run: |
           mkdir -p "$RUNNER_TEMP/gunluk" "$RUNNER_TEMP/cikti"
           printf '{"gelistirici": "%s", "cikti": "%s"}\n' "$KIM" "$RUNNER_TEMP/cikti" > .claude/yerel.json
@@ -100,7 +103,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ios-gunluk-${{ inputs.kim }}-${{ github.run_number }}
+          name: ios-gunluk-${{ inputs.kim || 'ege' }}-${{ github.run_number }}
           path: |
             ${{ runner.temp }}/gunluk/*.log
             ${{ runner.temp }}/cikti/*/*.log

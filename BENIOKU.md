@@ -56,7 +56,7 @@ Sonunda `fark 0` yazmalı. Level verisi ya da prototipin kuralları değişirse 
 
 ## GitHub'da derlemek
 
-İki iş elle başlatılır, kendiliğinden hiçbir şey çalışmaz:
+İki iş elle başlatılır. iOS işi `feature/ege-development` dalına her push'ta da çalışır (kişi `ege`); başka hiçbir şey kendiliğinden çalışmaz:
 
 | İş | Ne verir |
 |---|---|

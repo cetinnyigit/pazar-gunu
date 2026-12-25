@@ -1,7 +1,7 @@
 class_name Ayarlar
 extends RefCounted
 ## Ayarlar penceresi. Haritadan ve levelden açılır; leveli yeniden başlatmak yalnız levelde görünür.
-## Rehber düğmesi ile renk körü modu, büyük yazı ve sakin efektler kendi işlerinde buraya eklenecek.
+## Renk körü modu, büyük yazı ve sakin efektler kendi işinde buraya eklenecek.
 ## o: oyun.gd
 
 
@@ -22,7 +22,7 @@ static func _parca(o):
 		l.append(_satir("bastan", "simge/kalp1", Dil.t("ui.again1"), Dil.t("ui.again1R") if tekrar else Dil.t("ui.again1P", {"n": S.lives})))
 	if not tekrar:
 		l.append(_satir("bolge", "simge/yildiz1", Dil.t("ui.again2"), Dil.t("ui.again2P")))
-	var alt = ["sira"]
+	var alt = ["sira", ["rehber", Dil.t("ui.guide"), 0]]
 	if o.ekran == "level":
 		alt.append(["harita", Dil.t("ui.map"), 0])
 	alt.append(["kapat", Dil.t("ui.ok"), 1])

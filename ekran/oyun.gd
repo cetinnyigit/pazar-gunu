@@ -13,11 +13,20 @@ const TUR_RENK = {"hasilat": "3da32d", "siparis": "7a3fc4", "sure": "f2551f", "k
 var S = null
 ## Ekranda görünen durum: zincir oynarken Motor'un bitmiş hâlinin gerisinden gelir.
 var gor = null
-var hazine = {"coins": 100, "bag": {"kepce": 1, "eldiven": 1, "simit": 1, "karpuz": 1}, "stars": {}, "combos": {}, "games": 0, "open": 0, "kit": {}}
+var hazine = {"coins": 100, "bag": {"kepce": 1, "eldiven": 1, "simit": 1, "karpuz": 1}, "stars": {}, "combos": {}, "games": 0, "open": 0, "kit": {}, "gorulen": {}}
 ## Bölge bittiğinde ya da baştan başladığında sıradaki oyun; pencere kapanınca S'nin yerine geçer.
 var sirada = null
 var taslak = null
-var pencere = null
+## Karttan sütuna sürüklenen çırak: {"id": çırak, "p": parmağın yeri}
+var tasima = null
+## Son dokunuş. Oyuncu çırak seçiminde duraksarsa gösteren el çıkar.
+var dokunma_an = 0.0
+## Rehberin tezgâhı ve defterin listesi ayrı bir düğümdür; pencere kapanınca ya da değişince silinir.
+var pencere = null:
+	set(yeni):
+		if pencere != null and pencere.has("sahne"):
+			pencere.sahne.queue_free()
+		pencere = yeni
 var kart = null
 var tutulan = []
 
@@ -168,7 +177,9 @@ func geri():
 	if mesgul:
 		return
 	basili = ""
-	if pencere != null:
+	if pencere != null and pencere.has("rehber"):
+		bas("rehber_bitir")
+	elif pencere != null:
 		var adlar = []
 		for p in pencere.parca:
 			if p[0] == "dugme":
@@ -223,6 +234,9 @@ func yukle():
 	hazine["open"] = maxi(hazine.get("open", 0), varilan)
 	if not hazine.has("kit"):
 		hazine["kit"] = {}
+	# Beşinci sürüme kadar rehber yoktu; gösterilen sayfalar o yüzden boş başlar.
+	if not hazine.has("gorulen"):
+		hazine["gorulen"] = {}
 	bekleyen = d.get("bekleyen")
 	asil_oyun()
 
@@ -612,6 +626,7 @@ func gir():
 	S.purse = hazine.coins
 	if taslak != null:
 		boya()
+		taslak_tanit()
 		return
 	if not S.live:
 		Motor.start_day(S)
@@ -619,6 +634,7 @@ func gir():
 			taslak = {"pre": true, "o": Motor.offer(S), "on": -1, "re": 1}
 			boya()
 			kaydet()
+			taslak_tanit()
 			return
 		S.live = true
 	boya()
@@ -626,7 +642,37 @@ func gir():
 	if Motor.over(S):
 		yerles()
 		return
+	tanit()
+
+
+## Levelde ilk kez karşılaşılan şeyi rehber anlatır, sonra level kartı açılır. Her tur bir kez gösterilir.
+func tanit():
+	var n = Motor.lv(S)
+	var L = Motor.level(S)
+	var turlar = [["temel", ["swap", "mult", "zincir"]]]
+	if n > 0:
+		turlar.append(["ozel", ["dort", "bomba", "sepet", "birles"]])
+	if L.get("g", "") == "siparis":
+		turlar.append(["siparis", ["siparis"]])
+	if S.timed:
+		turlar.append(["sure", ["sure"]])
+	for q in L.get("o", []):
+		var ad = q.split(":")[0].replace("kilitli", "kasa")
+		turlar.append(["o_" + ad, [ad]])
+	if n > 1:
+		turlar.append(["guc", ["kepce", "eldiven", "simit", "karpuz"]])
+	for t in turlar:
+		if Rehber.tanit(self, t[0], t[1], tanit):
+			return
 	kart_ac()
+
+
+## İlk çırak seçiminde çırakları, ekip iki kişiyi geçince kombo defterini anlatır.
+func taslak_tanit():
+	if Rehber.tanit(self, "cirak", ["cirak"], taslak_tanit):
+		return
+	if Motor.full(S) > 1:
+		Rehber.tanit(self, "defter", ["defter"], taslak_tanit)
 
 
 func kart_ac():
@@ -693,6 +739,15 @@ func bilgi_yazisi():
 
 # ---- dokunma ----
 func _input(e):
+	# Defterin listesi parmakla kayar; kayarken düğmeye basılmış sayılmaz.
+	if pencere != null and pencere.get("sahne") is Defter:
+		if e is InputEventScreenTouch and e.index == 0:
+			if e.pressed:
+				pencere.sahne.dokun(e.position)
+			else:
+				pencere.sahne.birak(e.position)
+		elif e is InputEventScreenDrag and e.index == 0 and pencere.sahne.surukle(e.position):
+			basili = ""
 	if ekran != "level":
 		var acik = giris if ekran == "giris" else harita
 		if e is InputEventScreenTouch and e.index == 0:
@@ -764,6 +819,9 @@ func _hangi(p):
 
 
 func dokun(p):
+	dokunma_an = sn
+	bas_yer = p
+	tasima = null
 	if mesgul:
 		if finalde:
 			hizli = true
@@ -800,6 +858,9 @@ func dokun(p):
 
 
 func surukle(p):
+	if taslak != null and pencere == null and not mesgul:
+		_cirak_surukle(p)
+		return
 	if bas_kare == null or mesgul:
 		return
 	var d = p - bas_yer
@@ -815,6 +876,9 @@ func surukle(p):
 
 func birak(p):
 	bas_kare = null
+	if tasima != null:
+		_cirak_birak(p)
+		return
 	var b = basili
 	basili = ""
 	if b != "" and _hangi(p) == b:
@@ -1331,6 +1395,7 @@ func yerles():
 	hesap_kur()
 	kaydet()
 	oneri_sonra()
+	bitir_anlat()
 
 
 # ---- güçler ----
@@ -1413,6 +1478,28 @@ func renk_bas(i):
 
 
 # ---- bitiş ----
+## Level şimdi biterse çırak seçiminde kaç yenileme olur. Tekrar oynarken ve bölgenin son levelinde çırak seçilmez.
+func yenileme_hakki():
+	if S.get("replay", false) or S.day == Motor.SEMT[S.semt].len - 1:
+		return 0
+	return mini(3, Motor.left(S))
+
+
+## Hedefe ilk kez erken ulaşınca bitirmenin ve devam etmenin ne kazandırdığını bir kez anlatır.
+func bitir_anlat():
+	var n = yenileme_hakki()
+	if n < 1 or not S.live or not Motor.passed(S) or hazine.gorulen.has("bitir"):
+		return
+	hazine.gorulen["bitir"] = true
+	kaydet()
+	var y = Dil.t("ui.bitirPs") if S.timed else Dil.t("ui.bitirP", {"n": S.moves})
+	var parca = [["baslik", Dil.t("ui.done")], ["yazi", y + "<br>" + Dil.t("ui.bitirRe", {"n": n})]]
+	if Motor.stars(S) < 3:
+		parca.append(["yazi", Dil.t("ui.bitirYa")])
+	parca.append(["sira", ["kapat", Dil.t("ui.resume"), 0], ["bitir", Dil.t("ui.closeUp"), 1]])
+	pencere_ac(parca)
+
+
 func kazandi():
 	mesgul = true
 	kart = null
@@ -1497,7 +1584,11 @@ func kazandi():
 		yeni_bolge(mini(Motor.SEMT.size() - 1, semt + 1), kim, S.slots)
 	else:
 		taslak = {"pre": false, "o": Motor.offer(S), "on": -1, "re": mini(3, artan)}
-		pencere_ac([["baslik", Dil.t("ui.cleared", {"n": n + 1})], ["yildiz", k], ["yazi", Dil.t("ui.sum", {"n": Dil.para(S.total)})], ["altin", odul], ["dugme", "kapat", Dil.t("ui.pickCirak"), -1]])
+		parca = [["baslik", Dil.t("ui.cleared", {"n": n + 1})], ["yildiz", k], ["yazi", Dil.t("ui.sum", {"n": Dil.para(S.total)})], ["altin", odul]]
+		if taslak.re > 0:
+			parca.append(["yazi", Dil.t("ui.erken", {"n": taslak.re})])
+		parca.append(["dugme", "kapat", Dil.t("ui.pickCirak"), -1])
+		pencere_ac(parca)
 	kaydet()
 	for i in range(k):
 		await bekle(0.28)
@@ -1622,6 +1713,37 @@ func taslak_yazisi():
 	return Dil.t("ui.ask")
 
 
+## Kart parmakla da sütuna taşınabilir; başka yere bırakılırsa seçili kalır.
+func _cirak_surukle(p):
+	if tasima == null:
+		if not basili.begins_with("kart:") or p.distance_to(bas_yer) < yer.c * 0.25:
+			return
+		taslak.on = int(basili.split(":")[1])
+		tasima = {"id": secilen(), "p": p}
+		basili = ""
+		Ses.cal("dokun")
+	tasima.p = p
+	dokunma_an = sn
+
+
+func _cirak_birak(p):
+	var id = tasima.id
+	tasima = null
+	var c = sutun_bul(p)
+	if c >= 0:
+		cirak_koy(c)
+	elif bende(id) != null:
+		taslak.on = -1
+
+
+## Parmağın altındaki sütun, yoksa -1. Üstü ve altı biraz paylı.
+func sutun_bul(p):
+	if p.y < yer.tente - yer.c * 0.5 or p.y > yer.tente + yer.c * 1.6:
+		return -1
+	var i = int(floor((p.x - yer.kx - 10) / yer.c))
+	return i if i >= 0 and i < Motor.W else -1
+
+
 func kart_bas(i):
 	taslak.on = i
 	if bende(taslak.o[i]) != null:
@@ -1633,6 +1755,8 @@ func kart_bas(i):
 func cirak_koy(c):
 	var id = secilen()
 	var pre = taslak.pre
+	if bende(id) == null:
+		hazine.gorulen["koy"] = hazine.gorulen.get("koy", 0) + 1
 	Motor.place(S, id, c)
 	taslak = null
 	mesgul = true
@@ -1657,7 +1781,7 @@ func cirak_koy(c):
 		Efekt.konfeti(yer.en, 80)
 		_fisekler(4, 0.22)
 		titre(160)
-		var b = Dil.t("ui.bm", {"n": q.m}) if q.m > 0 else Dil.t("ui.bp", {"n": q.pt})
+		var b = Defter.kazanc(q)
 		pencere_ac([["mor", Dil.t("ui.found")], ["ikili", Cirak.resim(S.slots[q.at].id, sehir()), Cirak.resim(S.slots[q.at + 1].id, sehir())], ["baslik", Dil.t("combo." + q.id)], ["yazi", Dil.t("ui.foundP", {"b": "<b>" + b + "</b>"}) + "<br>" + Dil.t("ui.foundN", {"n": hazine.combos.size(), "t": Motor.COMBO.size()})], ["dugme", "sonraki_pre" if pre else "sonraki", Dil.t("ui.wow"), -1]])
 		return
 	sonraki(pre)
@@ -1705,17 +1829,24 @@ func bas(ad):
 		elif taslak == null:
 			sutun_bilgi(int(p[1]))
 		return
+	if Rehber.bas(self, p):
+		return
 	Ses.cal("dokun")
 	if Ayarlar.bas(self, p[0]):
 		return
 	match p[0]:
 		"menu":
 			Ayarlar.ac(self)
+		"defter":
+			Defter.ac(self)
 		"kapat":
 			pencere = null
+			if taslak != null and ekran == "level":
+				taslak_tanit()
 		"urun_sec":
 			renk_sec = not renk_sec
 		"bitir":
+			pencere = null
 			kazandi()
 		"devam":
 			gir()
@@ -1732,6 +1863,8 @@ func bas(ad):
 				taslak.o = Motor.offer(S)
 				taslak.on = -1
 				kaydet()
+			else:
+				de(Dil.t("ui.reYok"), 2.5)
 		"sonraki":
 			sonraki(false)
 		"sonraki_pre":
@@ -1777,7 +1910,14 @@ func sutun_bilgi(i):
 	var f = Motor.fits(S, q.id, i)
 	if f != null:
 		y += "<br>" + Dil.t("ui.fitY" if f else "ui.fitN")
-	pencere_ac([["resim", Cirak.resim(q.id, sehir()), 84], ["baslik", Dil.t("ui.lv", {"n": ad, "l": q.lv}) if q.lv > 1 else ad], ["yazi", y], ["dugme", "kapat", Dil.t("ui.ok"), -1]])
+	var parca = [["resim", Cirak.resim(q.id, sehir()), 84], ["baslik", Dil.t("ui.lv", {"n": ad, "l": q.lv}) if q.lv > 1 else ad], ["yazi", y]]
+	if q.id == 19:
+		parca.append(["kurt", sehir(), q.lv])
+	for k in Motor.pairs(S):
+		if k.at == i or k.at == i - 1:
+			parca.append(["uyari", "<b>" + Dil.t("combo." + k.id) + "</b> " + Defter.kazanc(k), true])
+	parca.append(["sira", ["ornek:%d:%d" % [q.id, q.lv], Dil.t("ui.example"), 0], ["kapat", Dil.t("ui.ok"), 1]])
+	pencere_ac(parca)
 
 
 # ================= ÇİZİM =================
@@ -1880,7 +2020,13 @@ func _ciz_hesap(ci):
 	var gecti = S.live and Motor.passed(gor) and not Motor.over(S) and not finalde
 	if gecti and not mesgul:
 		var b = Rect2(yer.hesap.position.x, yer.hesap.position.y + 1, 132, 44)
-		dugme_ciz(ci, "bitir", b, Dil.t("ui.closeUp"), 18, Cizim.SARI if fmod(sn, 1.2) < 0.6 else Color("fff0a0"))
+		var n = yenileme_hakki()
+		dugme_ciz(ci, "bitir", b, "" if n > 0 else Dil.t("ui.closeUp"), 18, Cizim.SARI if fmod(sn, 1.2) < 0.6 else Color("fff0a0"))
+		if n > 0:
+			# İkinci satır erken bitirmenin çırak seçimine ne kattığını söyler.
+			var y = b.position.y + (4 if basili == "bitir" else 0)
+			Cizim.yazi(ci, Dil.t("ui.closeUp"), b.get_center().x, y + 15.5, Cizim.sigan(Dil.t("ui.closeUp"), 17, 118), Cizim.INK)
+			Cizim.yazi(ci, Dil.t("ui.closeRe", {"n": n}), b.get_center().x, y + 32, 13, Cizim.YESIL.darkened(0.25), 0, 0.0, Cizim.baloo)
 	else:
 		for i in range(o.size()):
 			_ciz_gorev(ci, r[i], o[i], i, o.size() > 1)
@@ -2027,23 +2173,32 @@ func _ciz_tas(ci, t):
 		o *= 1.0 + 0.08 * d
 		aci += 0.21 * d
 	var s = Motor.ozel(v)
+	var buzlu = ob == Motor.BUZ
+	# İstenen ürünün altın çerçevesi buzun çevresinde görünür kalır.
+	var buz_gen = c * (0.84 if istek.has(renk) else 0.94)
+	if buzlu:
+		Buz.arka(ci, x, y, buz_gen, o)
 	if s == Motor.SEPET:
 		var d = dalga(0.8)
 		Cizim.resim(ci, "ozel/4", x, y, c * 0.88, o * (1.0 + 0.06 * d), aci - 0.07 + 0.14 * d)
 	else:
-		Cizim.resim(ci, "urun/" + str(sehir()) + "_" + str(renk), x, y, c * 0.88, o, aci, 1.0, Color(0.82, 0.78, 0.78) if renk == S.banned else null)
+		Cizim.resim(ci, "urun/" + str(sehir()) + "_" + str(renk), x, y, c * (0.8 if buzlu else 0.88), o, aci, 0.45 if renk == S.banned else 1.0)
 	if s == Motor.BOMBA:
 		Cizim.resim(ci, "ozel/3", x, y, c * 0.97, o, sn * TAU / 5.0)
 	elif s == Motor.SATIR or s == Motor.SUTUN:
 		Cizim.resim(ci, "ozel/" + str(s), x, y, c * 0.97, o * (0.97 + 0.12 * dalga(0.7)))
-	if ob == Motor.BUZ:
-		Cizim.resim(ci, "engel/buz", x, y, c * 0.97, o)
+	if buzlu:
+		Buz.on(ci, x, y, buz_gen, sn, o)
 	elif ob == Motor.SINEK:
 		_ciz_sinek(ci, x, y)
 	if renk == S.banned:
-		Cizim.donustur(ci, x, y, -0.7)
-		Cizim.kutu(ci, Rect2(-c * 0.32 - 2, -6, c * 0.64 + 4, 12), Cizim.KIRMIZI, 5, 2, 0, Cizim.BEYAZ)
-		Cizim.duzelt(ci)
+		_ciz_yasak(ci, x + c * 0.29 * o, y + c * 0.29 * o, c * 0.3 * o)
+
+
+## Zabıtanın yasakladığı ürünün köşesindeki küçük işaret. Prototipteki kalın kırmızı bant gözü yorduğu için ürün saydamlaşır, işaret küçülür.
+func _ciz_yasak(ci, x, y, gen):
+	Cizim.kutu(ci, Rect2(x - gen / 2.0, y - gen / 2.0, gen, gen), Color("d8503f"), gen / 2.0, 1.5, 0, Cizim.BEYAZ)
+	Cizim.kutu(ci, Rect2(x - gen * 0.25, y - gen * 0.08, gen * 0.5, gen * 0.16), Cizim.BEYAZ, gen * 0.08, 0)
 
 
 func _onerilen(t):
@@ -2121,6 +2276,12 @@ func _ciz_tente(ci):
 		Cizim.kutu(ci, r, Color(1, 1, 1, 0), 0, 2, 0, null, yari)
 		_ciz_sutun(ci, i, r)
 		if secim:
+			if gor.slots[i] == null:
+				var n = Vector2(r.get_center().x, r.position.y + c * 0.72)
+				ci.draw_circle(n, c * (0.21 + 0.04 * dalga(0.55)), Cizim.SARI, true, -1.0, true)
+				Cizim.yazi(ci, "+", n.x, n.y, 20, Cizim.INK)
+			if tasima != null and sutun_bul(tasima.p) == i:
+				Cizim.kutu(ci, r, Color(1, 0.81, 0.2, 0.35), 0, 4, 0, Cizim.SARI, yari)
 			_ciz_uygun(ci, i, r, id)
 		if taslak != null or pencere == null and kart == null:
 			dugme_koy("sutun:" + str(i), r)
@@ -2381,7 +2542,8 @@ func _parca_boyu(p, en):
 				if q != null:
 					n += 1
 			return [int(ceil(n / 3.0)) * 111 - 9, 10, 14]
-	return KartParca.boy(p, en)
+	var r = Rehber.boy(p, en)
+	return r if r != null else KartParca.boy(p, en)
 
 
 func _ciz_pencere(ci):
@@ -2489,7 +2651,10 @@ func _ciz_parca(ci, p, y, en, m, tasan):
 				KartParca.ciz_satir(ci, q[0], q[1], basili == q[0].ad and q[0].acik)
 				dugme_koy(q[0].ad, Rect2(q[1].position + m, q[1].size))
 		_:
-			KartParca.ciz(ci, p, y, en)
+			if Rehber.boy(p, en) != null:
+				Rehber.ciz(self, ci, p, y, en, m)
+			else:
+				KartParca.ciz(ci, p, y, en)
 
 
 func _pencere_dugmesi(ci, ad, r, metin, boy, renk, m, soluk = 1.0, altin = -1):
@@ -2525,7 +2690,10 @@ func _ciz_taslak(ci):
 	var h = 18 + 25.2 + 3 + soru_boyu + 13 + kart_boyu + 12 + 52 + 18
 	Cizim.kutu(ci, Rect2(x0, y0, g, h), Cizim.KAGIT, 22, 4, 7)
 	var m = yer.en / 2.0
-	Cizim.yazi(ci, Dil.t("ui.drT0" if taslak.pre else "ui.drT"), m, y0 + 30.6, 24, Cizim.INK)
+	var baslik = Dil.t("ui.drT0" if taslak.pre else "ui.drT")
+	if secilen() > 0 and bende(secilen()) == null:
+		baslik = Dil.t("ui.drYer")
+	Cizim.yazi(ci, baslik, m, y0 + 30.6, 24, Cizim.INK)
 	Cizim.paragraf(ci, soru, m, y0 + 46, 16, en, Cizim.INK)
 	var ky = y0 + 46 + soru_boyu + 13
 	for i in range(3):
@@ -2542,7 +2710,70 @@ func _ciz_taslak(ci):
 		if k[1] > 1:
 			_ciz_seviye(ci, r.position.x + 6, r.position.y - 10, k[1])
 		dugme_koy("kart:" + str(i), r)
+		# Çırağın canlı örneği. Dokunma alanı düğmeden geniştir.
+		var ad_o = "ornek:%d:%d" % [k[0], k[1]]
+		var q = Rect2(r.end.x - 28, r.position.y - 12, 34, 34)
+		var ky2 = 2.0 if basili == ad_o else 0.0
+		Cizim.kutu(ci, Rect2(q.position + Vector2(0, ky2), q.size), Cizim.MAVI, 17, 3, 3 - ky2)
+		Cizim.yazi(ci, "?", q.get_center().x, q.get_center().y + ky2, 19, Cizim.BEYAZ)
+		dugme_koy(ad_o, q.grow(8))
 	var by = ky + kart_boyu + 12
 	var bw = (en - 9) / 2.0
 	dugme_ciz(ci, "bos_gec", Rect2(x0 + 18, by, bw, 52), Dil.t("ui.skip"), 16, Cizim.BEYAZ)
 	dugme_ciz(ci, "yenile", Rect2(x0 + 27 + bw, by, bw, 52), Dil.t("ui.re", {"n": taslak.re}), 16, Cizim.BEYAZ, 1.0 if taslak.re > 0 else 0.45)
+	if tasima != null:
+		_ciz_eldeki(ci, tasima.id, tasima.p - Vector2(0, yer.c * 0.35), 1.0)
+	else:
+		_ciz_ogret(ci, Rect2(x0 + 18, ky, w, kart_boyu), w + 8)
+
+
+func _ciz_eldeki(ci, id, p, saydam):
+	Cizim.resim(ci, Cirak.resim(id, sehir()), p.x, p.y + 4, yer.c * 0.95, 1.0, 0.0, 0.3 * saydam, Color(0, 0, 0))
+	Cizim.resim(ci, Cirak.resim(id, sehir()), p.x, p.y, yer.c * 0.95, 1.0, 0.0, saydam)
+
+
+## Gösteren el: önce kartları gezer, kart seçilince çırağı kartından sütunlara taşır.
+## İlk iki yerleştirmede hemen, sonra yalnız oyuncu uzun süre duraksarsa çıkar. kart: ilk kartın yeri, adim: kartların arası.
+func _ciz_ogret(ci, kart_r, adim):
+	var u = sn - dokunma_an - (0.8 if hazine.gorulen.get("koy", 0) < 2 else 6.0)
+	if u < 0 or mesgul:
+		return
+	var id = secilen()
+	if id == 0:
+		var n = int(u / 1.2)
+		var f = fmod(u, 1.2) / 1.2
+		var a = kart_r.position + Vector2(kart_r.size.x / 2.0 + adim * (maxi(0, n - 1) % 3), 52)
+		var b = kart_r.position + Vector2(kart_r.size.x / 2.0 + adim * (n % 3), 52)
+		var p = a.lerp(b, Cizim.egri([0.42, 0, 0.58, 1], f / 0.4))
+		_ciz_el(ci, p, f > 0.5 and f < 0.72, minf(1.0, u / 0.2), (f - 0.5) / 0.4)
+		return
+	if bende(id) != null:
+		return
+	var yerler = _ogret_yerleri(id)
+	var n = int(u / 2.3)
+	var f = fmod(u, 2.3) / 2.3
+	var bas = kart_r.position + Vector2(kart_r.size.x / 2.0 + adim * taslak.on, 46)
+	var hedef = sutun_yeri(yerler[n % yerler.size()]) + Vector2(0, yer.c * 0.12)
+	var p = bas.lerp(hedef, Cizim.egri([0.42, 0, 0.58, 1], (f - 0.18) / 0.42))
+	var saydam = minf(clampf(f / 0.08, 0.0, 1.0), clampf((0.95 - f) / 0.12, 0.0, 1.0))
+	if f > 0.12:
+		_ciz_eldeki(ci, id, p, 0.85 * saydam)
+	_ciz_el(ci, p, f > 0.12 and f < 0.66, saydam, (f - 0.66) / 0.25)
+
+
+## Elin gösterdiği sütunlar: çırağın çalışacağı boş yerler, yoksa bütün boşlar, o da yoksa hepsi. Sırayla gezer, tek yer önermez.
+func _ogret_yerleri(id):
+	var bos = range(Motor.W).filter(func(c): return S.slots[c] == null)
+	var iyi = bos.filter(func(c): return Motor.fits(S, id, c) != false and not (id != 19 and susturur(c)))
+	return iyi if iyi.size() > 0 else (bos if bos.size() > 0 else range(Motor.W))
+
+
+## p: parmak ucu. halka: dokunuş halkasının ilerleyişi, 0 ile 1 arası.
+func _ciz_el(ci, p, basik, saydam, halka):
+	if halka > 0 and halka < 1:
+		ci.draw_arc(p, 10 + 22 * halka, 0, TAU, 32, Color(1, 1, 1, (1 - halka) * saydam), 5, true)
+		ci.draw_arc(p, 10 + 22 * halka, 0, TAU, 32, Color(Cizim.SARI, (1 - halka) * saydam), 3, true)
+	var g = 46.0 if basik else 52.0
+	var m = p + Vector2(g * 0.22, g * 0.5)
+	Cizim.resim(ci, "rehber/el", m.x, m.y + 3, g, 1.0, 0.0, 0.35 * saydam, Color(0, 0, 0))
+	Cizim.resim(ci, "rehber/el", m.x, m.y, g, 1.0, 0.0, saydam)

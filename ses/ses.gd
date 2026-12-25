@@ -120,15 +120,23 @@ func pop(n, buyuk):
 	cal(("popb" if buyuk else "pop") + str(clampi(n, 1, 10)))
 
 
+## Sözün süresini saniye olarak verir; söylenmediyse 0.
 func soyle(kim, ne):
 	if not soz_acik:
-		return
+		return 0.0
 	var s = dosya("res://ses/soz/" + kim + "_" + ne + ".mp3")
 	if s == null:
-		return
+		return 0.0
 	soz.stream = s
 	soz.play()
 	# Pazarcı konuşurken müzik kısılır, sözü bitince geri açılır.
 	kisik_t = s.get_length()
 	for q in parcalar:
 		q.hizi = 0.25
+	return kisik_t
+
+
+## Konuşmayı keser, müziği geri açar.
+func sus():
+	soz.stop()
+	kisik_t = 0.0

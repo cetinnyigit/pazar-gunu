@@ -24,7 +24,7 @@ static func boy(p, en):
 		"tur":
 			return [42, 7, 3]
 		"uzun_baslik":
-			return [_baslik_satir(p[1], en).size() * 25.2, 0, 2]
+			return [baslik_satirlari(p[1], en).size() * 25.2, 0, 2]
 		"metin":
 			return [Cizim.satirlar(p[1], 16, en).size() * 20.8, p[2], p[3]]
 		"sinirlar":
@@ -48,6 +48,8 @@ static func boy(p, en):
 			return [h, p[2], 20]
 		"surum":
 			return [16, 12, 0]
+		"kurt":
+			return [((en - 8) / 2.0 - 22) / 3.0 + 41, 4, 8]
 		"yazi_altin":
 			return [_altin_satir(p, en)[0].size() * 20.8 + 6, 6, 10]
 	return [0, 0, 0]
@@ -62,7 +64,7 @@ static func ciz(ci, p, y, en):
 			Cizim.resim(ci, simge(p[1]), -g / 2.0 + 27, y + 21, 30)
 			Cizim.yazi(ci, ad, -g / 2.0 + 49, y + 21, 19, Cizim.BEYAZ, -1)
 		"uzun_baslik":
-			var l = _baslik_satir(p[1], en)
+			var l = baslik_satirlari(p[1], en)
 			for i in range(l.size()):
 				Cizim.yazi(ci, l[i], 0, y + 12.6 + i * 25.2, 24, Cizim.INK)
 		"metin":
@@ -112,16 +114,37 @@ static func ciz(ci, p, y, en):
 			Cizim.yazi(ci, f, x + 44, y + 17, 19, Cizim.INK, -1)
 		"surum":
 			Cizim.yazi(ci, p[1], 0, y + 8, 13, Color(Cizim.INK, 0.6), 0, 0.0, Cizim.ince)
+		"kurt":
+			for i in range(2):
+				_ciz_kurt(ci, p[1], p[2], Rect2(-en / 2.0 + i * ((en - 8) / 2.0 + 8), y, (en - 8) / 2.0, boy(p, en)[0]), i == 0)
 		"yazi_altin":
 			_ciz_altin(ci, p, y, en)
 
 
+## Kurt yalnızken çalışır, yanında çırak varken susar. Kazancı seviyesine göredir (prototipte hep +4 yazar).
+static func _ciz_kurt(ci, sehir, lv, r, calisir):
+	Cizim.kutu(ci, r, Cizim.BEYAZ, 13, 3)
+	var g = (r.size.x - 22) / 3.0
+	for k in range(3):
+		var a = Rect2(r.position.x + 8 + k * (g + 3), r.position.y + 10, g, g).grow(-1)
+		var kose = [a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]
+		for i in range(4):
+			ci.draw_dashed_line(kose[i], kose[(i + 1) % 4], Color("b9a98c"), 2.0, 5.0)
+		var m = a.get_center()
+		if k == 0 and not calisir:
+			Cizim.resim(ci, Cirak.resim(7, sehir), m.x, m.y, (g - 4) * 0.92)
+		elif k == 1:
+			Cizim.resim(ci, Cirak.resim(19, sehir), m.x, m.y, (g - 4) * 0.92, 1.0, 0.0, 1.0 if calisir else 0.55, null if calisir else Color(0.62, 0.62, 0.62))
+	var metin = Cirak.rozet(19, lv) if calisir else Dil.t("ui.mute")
+	Cizim.yazi(ci, metin, r.get_center().x, r.end.y - 19, Cizim.sigan(metin, 15, r.size.x - 12), Color("2f7a22") if calisir else Color("a3231a"))
+
+
 ## Başlık sığmazsa küçülmez, alt satıra geçer.
-static func _baslik_satir(metin, en):
+static func baslik_satirlari(metin, en, boy = 24):
 	var o = [""]
 	for k in metin.split(" "):
 		var deneme = k if o[-1] == "" else o[-1] + " " + k
-		if o[-1] != "" and Cizim.gen(deneme, 24) > en:
+		if o[-1] != "" and Cizim.gen(deneme, boy) > en:
 			o.append(k)
 		else:
 			o[-1] = deneme

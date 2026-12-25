@@ -24,7 +24,7 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 | Klasör | İçinde ne var |
 |---|---|
 | `kural/` | Oyun kuralları (`motor.gd`) ve 100 level (`leveller.gd`). Ekrandan bağımsız. |
-| `ekran/` | Giriş ekranı (`giris.gd`), harita (`harita.gd`, kartları `kart_parca.gd`), level ekranı (`oyun.gd`), çizim araçları (`cizim.gd`), parçacık ve kombo sözü (`efekt.gd`) |
+| `ekran/` | Giriş ekranı (`giris.gd`), harita (`harita.gd`, kartları `kart_parca.gd`), level ekranı (`oyun.gd`), dükkân (`dukkan.gd`), ayarlar (`ayarlar.gd`), rehber ve çırak örnekleri (`rehber.gd`, kendi kendine oynayan tezgâhı `rehber_sahne.gd`), kombo defteri (`defter.gd`), çizim araçları (`cizim.gd`), buz tutmuş kare (`buz.gd`), parçacık ve kombo sözü (`efekt.gd`) |
 | `veri/` | Kaydın yazılıp okunması, Türkçe metinler, haritadaki yerler, çırak yazıları, ürün renkleri |
 | `ses/` | Efektler, pazarcı sesleri, şehir müzikleri |
 | `test/` | Kuralların prototiple aynı olduğunu denetleyen sınav |
@@ -34,15 +34,16 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 
 - 100 level, 6 şehrin ürünleri, 40 çırak, 27 gizli kombo, 8 pazarcının özelliği
 - Zincir gösterisi, özel ürünler, engeller, 5 hedef türü, süreli level, zabıta kuralları
-- Açılış kartı, çırak seçimi, yeni yolculukta ekip seçimi, 3 can, +5 hamle, 4 güç
+- Açılış kartı, çırak seçimi (dokunarak ya da sürükleyerek; ilk seferlerde bir el gösterir), yeni yolculukta ekip seçimi, 3 can, +5 hamle, 4 güç
 - Harita: 11 bölge, yıldız kapıları, level kartı, eski leveli tekrar oynama
 - Giriş ekranı, pazarcı seçimi ve şehre göre menü müziği
 - Dükkân (güçler oyun içi altınla), ayarlar, Android geri tuşu
+- Rehber (29 sayfa), ilk karşılaşmada çıkan tanıtım turları, 40 çırağın canlı örneği, kombo defteri
 - Kendiliğinden kayıt; dosya bozulursa yedekten açılır
 
 ## Henüz olmayanlar
 
-Altın paketleri ve gerçek satın alma, bulut kaydı, rehber ve çırak örnekleri, kombo defteri, renk körü modu ve öteki görünüm ayarları. Haritadaki rehber ve defter düğmeleri kendi ekranları gelene kadar gizlidir.
+Altın paketleri ve gerçek satın alma, bulut kaydı, renk körü modu ve öteki görünüm ayarları.
 
 ## Kuralların sınavı
 

@@ -586,13 +586,17 @@ func ciz_cubuk(ci):
 		Cizim.resim(ci, "simge/kalp" + str(1 if i < S.lives else 0), cx + 20.5 + i * 22, y + 24, 21)
 	_kare(ci, "menu", Rect2(sag - 48, y, 48, 48), "simge/menu", 27)
 	_kare(ci, "yuz", Rect2(sag - 104, y, 48, 48), "harita/yuz_" + S.char, 42)
-	# Rehber ve defter düğmeleri kendi ekranlarıyla birlikte gelecek.
-	var w = minf(280.0, yer.en - 20)
+	var rehber = Dil.t("ui.guide")
+	var rg = Cizim.gen(rehber, 16) + 30
+	var w = minf(280.0, yer.en - 20 - rg - 56 - 16)
 	var alt = b.boy - maxf(14.0, b.alt_pay) - 58
 	var metin = Dil.t("ui.levelGo" if S.live else "ui.level", {"n": Motor.lv(S) + 1})
 	if kapida():
 		metin = Dil.t("ui.moreStars", {"n": Motor.SEMT[S.semt].need - Motor.yildizlar(sahip.hazine.stars)})
-	sahip.dugme_ciz(ci, "oyna", Rect2(b.en / 2.0 - w / 2.0, alt, w, 58), metin, 20)
+	var x = b.en / 2.0 - (rg + 56 + w + 16) / 2.0
+	sahip.dugme_ciz(ci, "rehber", Rect2(x, alt, rg, 58), rehber, 16, Cizim.BEYAZ)
+	_kare(ci, "defter", Rect2(x + rg + 8, alt, 56, 58), "simge/defter", 34)
+	sahip.dugme_ciz(ci, "oyna", Rect2(x + rg + 72, alt, w, 58), metin, Cizim.sigan(metin, 20, w - 20))
 	if sahip.pencere != null:
 		sahip.dugmeler = []
 		sahip._ciz_pencere(ci)

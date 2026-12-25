@@ -48,9 +48,9 @@ Ekran işlerinde oyunu açıp görüntüyü prototiple karşılaştır, sonra bi
 1. ~~Giriş ekranı ve pazarcı seçimi, menü müziği~~ (bitti)
 2. ~~Harita: 11 bölge, 100 level, yıldız kapıları, zabıta, eski leveli tekrar oynama~~ (bitti)
 3. ~~Sağlam kayıt, dükkân (altın paketleri 7. işe kadar gizli), ayarlar, Android geri tuşu~~ (bitti)
-4. Rehber, çırak örnekleri, kombo defteri
+4. ~~Rehber, çırak örnekleri, kombo defteri~~ (bitti)
 5. Renk körü modu, büyük yazı, sakin efektler
 6. Android paketi: gerçek telefonda deneme, akıcılık ölçümü, aramadan sonra sesin geri gelmesi, titreşim izni, telefonun kendi yedeği (Google)
 7. iOS paketi, bulut kaydı (Play Games ve iCloud), sonra mağaza içi satın alma ve reklam, gizlilik politikası bağlantısı
 
-Haritadaki rehber ve defter düğmeleri ile ayarlardaki rehber düğmesi kendi ekranları gelene kadar gizlidir. Altın paketleri gerçek satın alma bağlanana kadar gösterilmez; fiyatı mağaza verir, koda yazılmaz. Oyun parası herkeste altındır, dil düğmesi ikinci dille birlikte gelir.
+Altın paketleri gerçek satın alma bağlanana kadar gösterilmez; fiyatı mağaza verir, koda yazılmaz. Oyun parası herkeste altındır, dil düğmesi ikinci dille birlikte gelir.

@@ -2,6 +2,16 @@
 "ui": {
  "version": "Sürüm {v}",
  "saveBadT": "Kayıt okunamadı",
- "saveBadP": "Oyunun kaydı bozulmuş, yeni bir oyun başlıyor. Eski dosya telefonunda saklandı."
+ "saveBadP": "Oyunun kaydı bozulmuş, yeni bir oyun başlıyor. Eski dosya telefonunda saklandı.",
+ "ask": "Yukarıda bir sütuna dokun ya da çırağı sürükle.",
+ "drYer": "Şimdi yerini seç",
+ "closeUp": "Paydos",
+ "closeRe": "+{n} yenileme",
+ "bitirP": "Şimdi paydos edersen kalan {n} hamlen tezgâhta patlar, para kazandırır.",
+ "bitirPs": "Şimdi paydos edersen kalan süren tezgâhta patlar, para kazandırır.",
+ "bitirRe": "Çırak seçerken de <b>{n} yenileme</b> hakkın olur.",
+ "bitirYa": "Daha çok yıldız istersen oynamaya devam et.",
+ "erken": "Erken paydos ettin, çırakları <b>{n} kez</b> yenileyebilirsin.",
+ "reYok": "Levelde erken paydos et, yenileme hakkı kazan."
 }
 }

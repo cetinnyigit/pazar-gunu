@@ -150,7 +150,7 @@ func _yer(t):
 
 func _nab_olcek(n):
 	var u = (sn - n[0]) / 0.26
-	if u < 0 or u >= 1:
+	if Gorunum.sakin or u < 0 or u >= 1:
 		return 1.0
 	return lerpf(1.0, n[1], 1.0 - absf(u * 2 - 1))
 

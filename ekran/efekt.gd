@@ -27,7 +27,7 @@ static func az(n):
 
 
 static func koy(o):
-	if parca.size() >= [420, 200, 90][hafif]:
+	if Gorunum.sakin or parca.size() >= [420, 200, 90][hafif]:
 		return
 	var p = {"k": "nokta", "l": 1.0, "dl": 0.019, "g": 0.3, "r": 4.0, "a": 0.0, "va": 0.0, "vx": 0.0, "vy": 0.0, "q": 0.0, "c": "ffffff"}
 	for k in o:
@@ -83,10 +83,13 @@ static func fisek(w, h):
 ## Uçan yazı. tur: "" küçük, "buyuk", "uzun" (büyük ve daha uzun kalan).
 static func yaz(x, y, metin, tur = "", renk = "", en = 390.0):
 	var buyuk = tur != ""
-	var boy = minf(40.0, en * 1.28 / maxi(1, len(metin))) if buyuk else 21.0
+	var boy = minf(40.0, en * 1.28 / maxi(1, len(metin))) if buyuk else Gorunum.boy(21, 25)
 	if renk == "":
 		renk = "ffcf33" if buyuk else "ffffff"
-	ucan.append({"x": x, "y": y, "m": metin, "boy": boy, "t": 0.0, "sure": 2.0 if tur == "uzun" else (1.7 if buyuk else 1.15), "c": Color(renk), "k": 9.0 if buyuk else 5.0})
+	var sure = 2.0 if tur == "uzun" else (1.7 if buyuk else 1.15)
+	if Gorunum.sakin:
+		sure = 1.4
+	ucan.append({"x": x, "y": y, "m": metin, "boy": boy, "t": 0.0, "sure": sure, "c": Color(renk), "k": 9.0 if buyuk else 5.0})
 
 
 ## Kombo sözü: ekranda uzun kalır, sonraki söz gelirse yerini ona bırakır.
@@ -98,6 +101,8 @@ static func soyle(metin, renk, boy, alt = "", isik = false, sure = 0.9, en = 390
 
 
 static func isin(r, yatay):
+	if Gorunum.sakin:
+		return
 	isinlar.append({"r": r, "yatay": yatay, "t": 0.0})
 
 
@@ -211,14 +216,17 @@ static func ciz_ucan(ci):
 		var o = 1.0
 		var dy = 0.0
 		var s = 1.0
-		if u < 0.25:
+		if Gorunum.sakin:
+			# Yerinde durur, sonunda solar.
+			s = clampf((1.0 - u) / 0.25, 0.0, 1.0)
+		elif u < 0.25:
 			o = lerpf(0.5, 1.2, Cizim.egri([0, 0, 0.58, 1], u / 0.25))
 			dy = lerpf(0.3, -0.1, u / 0.25)
 		else:
 			var q = (u - 0.25) / 0.75
 			o = lerpf(1.2, 1.0, q)
 			dy = lerpf(-0.1, -1.4, Cizim.egri([0, 0, 0.58, 1], q))
-		if u > 0.7:
+		if u > 0.7 and not Gorunum.sakin:
 			s = 1.0 - (u - 0.7) / 0.3
 		Cizim.donustur(ci, b.x, b.y + dy * b.boy, 0.0, o, o)
 		Cizim.yazi(ci, b.m, 0, 0, b.boy, Color(b.c.r, b.c.g, b.c.b, s), 0, b.k)
@@ -229,7 +237,9 @@ static func ciz_ucan(ci):
 static func ciz_soz(ci, x, y, zaman):
 	if soz == null:
 		return
-	if soz.isik:
+	if soz.isik and Gorunum.sakin:
+		Cizim.resim(ci, "ekran/isin", x, y, 560, 1.0, 0.0, 0.35, soz.c)
+	elif soz.isik:
 		var o = lerpf(0.2, 1.0, clampf(soz.t / 0.3, 0.0, 1.0))
 		Cizim.resim(ci, "ekran/isin", x, y, 560, o, zaman * TAU / 6.0, clampf(soz.t / 0.3, 0.0, 1.0), soz.c)
 	var k = soz.m.split(" ")
@@ -254,7 +264,7 @@ static func ciz_soz(ci, x, y, zaman):
 			for h in range(len(satir[i])):
 				var harf = satir[i][h]
 				var g = Cizim.gen(satir[i].substr(0, h + 1), soz.boy) - Cizim.gen(satir[i].substr(0, h), soz.boy)
-				var q = Cizim.egri([0.2, 1.9, 0.4, 1], clampf((soz.t - n * 0.022) / 0.42, 0.0, 1.0))
+				var q = Cizim.egri([0.2, 1.9, 0.4, 1], 1.0 if Gorunum.sakin else clampf((soz.t - n * 0.022) / 0.42, 0.0, 1.0))
 				n += 1
 				if harf != " " and q > 0.01:
 					var ex = px + g / 2.0

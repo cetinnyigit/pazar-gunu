@@ -19,6 +19,7 @@ Klasör düzeni ve kısayollar için `BENIOKU.md` dosyasını oku.
 - Oyuncunun gördüğü hiçbir metin koda yazılmaz. `veri/tr.json` içinde durur, `Dil.t("ui.ad")` ile okunur. O dosya prototipten aktarılır; yalnız bu oyunda olan yazılar `veri/tr_ek.json` içine girer.
 - Kurallar (`kural/`) ekranı bilmez. Ekran kuralı kendi hesaplamaz, `Motor` fonksiyonlarını çağırır.
 - `ekran/oyun.gd` büyüktür. Yeni ekran oraya eklenmez, kendi dosyasını alır: `giris.gd`, `harita.gd`, `dukkan.gd`, `ayarlar.gd`, `rehber.gd`, `defter.gd`.
+- Yeni bir yazı ya da hareket eklerken `ekran/gorunum.gd` dosyasına uy: yazı boyunu `Gorunum.boy(olağan, büyük)` ile ver, yinelenen hareketi `Gorunum.sakin` açıkken durdur.
 - Çizimde `Cizim` araçlarını kullan (kutu, yazı, düğme, resim). Ölçüler 390 birim genişliğe göredir.
 - Resim ve efektler elle yapılmaz, `arac/aktar.mjs` ile prototipten aktarılır.
 - Kayıt `veri/kayit.gd` üzerinden yazılır ve okunur, dosyaya doğrudan yazılmaz. Biçimini değiştirirsen oradaki `SURUM` sayısını artır ve eski kaydı okumaya devam et.
@@ -49,8 +50,8 @@ Ekran işlerinde oyunu açıp görüntüyü prototiple karşılaştır, sonra bi
 2. ~~Harita: 11 bölge, 100 level, yıldız kapıları, zabıta, eski leveli tekrar oynama~~ (bitti)
 3. ~~Sağlam kayıt, dükkân (altın paketleri 7. işe kadar gizli), ayarlar, Android geri tuşu~~ (bitti)
 4. ~~Rehber, çırak örnekleri, kombo defteri~~ (bitti)
-5. Renk körü modu, büyük yazı, sakin efektler
-6. Android paketi: gerçek telefonda deneme, akıcılık ölçümü, aramadan sonra sesin geri gelmesi, titreşim izni, telefonun kendi yedeği (Google)
+5. ~~Renk körü modu, büyük yazı, sakin efektler~~ (bitti)
+6. Android paketi: gerçek telefonda deneme, akıcılık ölçümü, aramadan sonra sesin geri gelmesi, titreşim izni, telefonun kendi yedeği (Google), telefonun "hareketi azalt" ayarı (Godot bunu telefonda bildirmeyebilir)
 7. iOS paketi, bulut kaydı (Play Games ve iCloud), sonra mağaza içi satın alma ve reklam, gizlilik politikası bağlantısı
 
 Altın paketleri gerçek satın alma bağlanana kadar gösterilmez; fiyatı mağaza verir, koda yazılmaz. Oyun parası herkeste altındır, dil düğmesi ikinci dille birlikte gelir.

@@ -241,9 +241,12 @@ static func etiket(ci, metin, tur, x, y, boy = 13, susuyor = false):
 	var renk = {"p": MAVI, "m": KIRMIZI, "x": MOR}[tur]
 	if susuyor:
 		renk = Color("6d6474")
+	else:
+		boy = Gorunum.boy(boy, 15)
+	var h = 21.0 if susuyor else boy + 8
 	var ok = metin == "<" or metin == ">"
 	var g = maxf(31.0, (12.0 if ok else gen(metin, boy)) + 16)
-	kutu(ci, Rect2(x - g / 2.0, y - 10.5, g, 21), renk, 9, 2)
+	kutu(ci, Rect2(x - g / 2.0, y - h / 2.0, g, h), renk, 9, 2)
 	if ok:
 		var yon = -1 if metin == "<" else 1
 		ci.draw_line(Vector2(x - 5 * yon, y), Vector2(x + 3 * yon, y), BEYAZ, 2.6)

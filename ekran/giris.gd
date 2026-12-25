@@ -19,6 +19,8 @@ const YUKSELIS = [[0.0, 0.0, 0.0, -5.0], [0.25, 16.0, -0.30, 5.0], [0.5, -10.0, 
 var sahip = null
 var secim = "cemile"
 var sn = 0.0
+## Sakin efektlerde sahne bu anda durur.
+const DURGUN = 3.0
 var yer = {}
 var katmanlar = {}
 
@@ -81,9 +83,9 @@ func olc():
 	var x = (b.en - w) / 2.0
 	# Tezgâh aşağıdan yukarı ölçülür: güç yazısı iki satıra çıkarsa kart uzar, pazarcılar yukarı kayar.
 	var en = w - 40 - 34
-	var satir = Cizim.satirlar(Dil.t("chars." + secim + ".power"), 17, en).size()
-	var satir2 = Cizim.satirlar(_soz(), 15, en).size()
-	var kart = maxf(104.0, 26 + 31.05 + 4 + satir * 21.25 + satir2 * 18.75)
+	var satir = Cizim.satirlar(Dil.t("chars." + secim + ".power"), Gorunum.boy(17, 19), en).size()
+	var satir2 = Cizim.satirlar(_soz(), Gorunum.boy(15, 19), en).size()
+	var kart = maxf(104.0, 26 + 31.05 + 4 + satir * Gorunum.boy(17, 19) * 1.25 + satir2 * Gorunum.boy(15, 19) * 1.25)
 	var h = 146.0 + kart
 	var y = b.boy - b.alt_pay - h
 	var pw = minf(b.en * 0.31, 156.0)
@@ -121,7 +123,7 @@ func _kaydir(hedef):
 
 ## CSS'teki "alternate": 0'dan 1'e gidip geri gelir.
 func _git_gel(sure, egri):
-	var u = fmod(sn, sure * 2) / sure
+	var u = fmod(Gorunum.saat(sn, DURGUN), sure * 2) / sure
 	return Cizim.egri(egri, u if u <= 1 else 2 - u)
 
 
@@ -240,7 +242,7 @@ func ciz_sahne(ci):
 
 ## Soldan sağa durmadan geçen bulut ve kuşların yeri.
 func _gecen(sure, bas, en):
-	return lerpf(-220.0, en + 60, fmod(sn + bas, sure) / sure)
+	return lerpf(-220.0, en + 60, fmod(Gorunum.saat(sn, DURGUN) + bas, sure) / sure)
 
 
 func _tente(ci, ad, r, en, u):
@@ -251,7 +253,7 @@ func _tente(ci, ad, r, en, u):
 
 
 func _balon(ci, i, en, boy):
-	var u = fmod(sn + BALON[i][2], BALON[i][1]) / BALON[i][1]
+	var u = fmod(Gorunum.saat(sn, DURGUN) + BALON[i][2], BALON[i][1]) / BALON[i][1]
 	var k = mini(int(u * 4), 3)
 	var a = YUKSELIS[k]
 	var b = YUKSELIS[k + 1]
@@ -326,8 +328,8 @@ func ciz_tezgah(ci):
 	var ad = Dil.t("chars." + secim + ".name")
 	Cizim.yazi(ci, ad, x, y + 15.5, Cizim.sigan(ad, 23, en), Cizim.INK)
 	y += 33.05
-	y += Cizim.paragraf(ci, Dil.t("chars." + secim + ".power"), x, y, 17, en, Cizim.INK, 1.25) + 2
-	Cizim.paragraf(ci, _soz(), x, y, 15, en, Color(Cizim.INK, 0.72), 1.25)
+	y += Cizim.paragraf(ci, Dil.t("chars." + secim + ".power"), x, y, Gorunum.boy(17, 19), en, Cizim.INK, 1.25) + 2
+	Cizim.paragraf(ci, _soz(), x, y, Gorunum.boy(15, 19), en, Color(Cizim.INK, 0.72), 1.25)
 	if not acik:
 		_kapali_dugme(ci, yer.ac, Dil.t("ui.locked"))
 	else:
@@ -338,7 +340,7 @@ func ciz_tezgah(ci):
 	for n in sahip.hazine.stars:
 		yildiz += sahip.hazine.stars[n]
 	if yildiz > 0:
-		Cizim.yazi(ci, Dil.t("ui.log", {"s": yildiz, "g": sahip.hazine.games}), x, yer.kunye, 15, Cizim.BEYAZ, 0, 0.0, Cizim.ince)
+		Cizim.yazi(ci, Dil.t("ui.log", {"s": yildiz, "g": sahip.hazine.games}), x, yer.kunye, Gorunum.boy(15, 17), Cizim.BEYAZ, 0, 0.0, Cizim.ince)
 	if sahip.pencere != null:
 		sahip.dugmeler = []
 		sahip._ciz_pencere(ci)

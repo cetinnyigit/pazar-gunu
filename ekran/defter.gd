@@ -28,7 +28,7 @@ static func ac(o):
 	d.bulunan = o.hazine.combos
 	d.olc(en)
 	var ust = Dil.t("ui.bookP", {"n": d.bulunan.size(), "t": Motor.COMBO.size()})
-	var kalan = minf(640.0, o.yer.boy * 0.92) - 145.2 - Cizim.satirlar(ust, 16, en).size() * 20.8
+	var kalan = minf(640.0, o.yer.boy * 0.92) - 145.2 - Cizim.satirlar(ust, Gorunum.boy(16, 19), en).size() * Gorunum.boy(16, 19) * 1.3
 	d.size = Vector2(en, minf(d.icerik, kalan))
 	o.pencere_ac([["baslik", Dil.t("ui.book")], ["metin", ust, 2, 8], ["sahne", d, d.size.y, 8, 12], ["sira", ["kapat", Dil.t("ui.ok"), 1]]])
 	o.pencere["sahne"] = d
@@ -62,8 +62,8 @@ func olc(en):
 				alt = kazanc(k)
 			elif k.city >= 0:
 				alt = Dil.t("city." + Motor.CITY[k.city].id)
-			var ad = KartParca.baslik_satirlari(Dil.t("combo." + k.id) if var_mi else "???", w - 12, 13)
-			var yazi = 18 + 38 + 2 + ad.size() * 14.3 + 2 + Cizim.satirlar(alt, 12, w - 12).size() * 13.2
+			var ad = KartParca.baslik_satirlari(Dil.t("combo." + k.id) if var_mi else "???", w - 12, Gorunum.boy(13, 15))
+			var yazi = 18 + 38 + 2 + ad.size() * Gorunum.boy(14.3, 16.5) + 2 + Cizim.satirlar(alt, Gorunum.boy(12, 14.5), w - 12).size() * Gorunum.boy(12, 14.5) * 1.1
 			kutular.append({"k": k, "var": var_mi, "ad": ad, "alt": alt})
 			h = maxf(h, yazi)
 		satirlar.append({"y": icerik, "h": h, "kutular": kutular, "w": w})
@@ -132,6 +132,6 @@ func _draw():
 				Cizim.yazi(self, "?", m + 16, y + 28, 24, Color("a8977a"))
 			var ty = y + 49
 			for l in q.ad:
-				Cizim.yazi(self, l, m, ty + 7.15, Cizim.sigan(l, 13, s.w - 12), Cizim.INK)
-				ty += 14.3
-			Cizim.paragraf(self, q.alt, m, ty + 2, 12, s.w - 12, Cizim.INK, 1.1)
+				Cizim.yazi(self, l, m, ty + Gorunum.boy(7.15, 8.25), Cizim.sigan(l, Gorunum.boy(13, 15), s.w - 12), Cizim.INK)
+				ty += Gorunum.boy(14.3, 16.5)
+			Cizim.paragraf(self, q.alt, m, ty + 2, Gorunum.boy(12, 14.5), s.w - 12, Cizim.INK, 1.1)

@@ -24,6 +24,8 @@ const FENER = [[0.0, -0.5, 0.8, 0, 1], [0.5, 0.2, -1.2, 6, 1], [1.0, -0.3, -3.4,
 var sahip = null
 var veri = {}
 var sn = 0.0
+## Sakin efektlerde haritadaki canlılar bu anda durur.
+const DURGUN = 3.0
 var yer = {}
 var katmanlar = {}
 var bolgeler = {}
@@ -207,6 +209,10 @@ func _process(d):
 		return
 	d = minf(d, 0.1)
 	sn += d
+	if Gorunum.sakin:
+		piyon.t = 1.0
+		if gidis != null:
+			gidis.t = 1.0
 	if piyon.t < 1.0:
 		piyon.t = minf(1.0, piyon.t + d / 0.75)
 	if gidis != null:
@@ -226,7 +232,7 @@ func _process(d):
 
 
 func _git_gel(sure, egri, bas = 0.0):
-	var u = fmod(sn + bas, sure * 2) / sure
+	var u = fmod(Gorunum.saat(sn, DURGUN) + bas, sure * 2) / sure
 	return Cizim.egri(egri, u if u <= 1 else 2 - u)
 
 
@@ -413,7 +419,7 @@ func ciz_yol(ci):
 		if s < veri.alt.size() and s > sahip.hazine.open:
 			_ciz_kapi(ci, s)
 	var m = piyon.a.lerp(piyon.b, Cizim.egri(YUMUSAK, piyon.t)) - Vector2(0, kay)
-	_piyon(ci, "kisi/" + S.char + "_happy", m, 78, 112, 9.0 * _git_gel(0.55, [0.3, 0.0, 0.6, 1.0]))
+	_piyon(ci, "kisi/" + S.char + "_happy", m, 78, 112, 0.0 if Gorunum.sakin else 9.0 * _git_gel(0.55, [0.3, 0.0, 0.6, 1.0]))
 	for s in gorunen:
 		for q in veri.canli[s]:
 			if q.k == "drift":
@@ -451,7 +457,7 @@ func _dugum(ci, n, hal, boss):
 	var p = _nokta(n) - Vector2(gen / 2.0, gen / 2.0) + Vector2(0, -kay)
 	var m = p + Vector2(gen, yuk) / 2.0
 	var b = 1.0
-	if hal == "simdi":
+	if hal == "simdi" and not Gorunum.sakin:
 		b = lerpf(1.0, 1.13, _git_gel(0.8, CSS_EASE))
 	var renk = RENK["zabita" if boss and hal == "kilitli" else hal]
 	var oran = yuk / gen
@@ -524,7 +530,7 @@ func _canli(ci, q):
 	var m = Vector2(q.x * o + w / 2.0, q.y * o - kay + h / 2.0)
 	if m.y < -h * 5 or m.y > yer.boy + h * 5:
 		return
-	var u = fmod(sn + q.d, q.t) / q.t
+	var u = fmod(Gorunum.saat(sn, DURGUN) + q.d, q.t) / q.t
 	var y = [0.0, 0.0, 0.0, 1.0]
 	var olcek = 1.0
 	var dikey = 1.0

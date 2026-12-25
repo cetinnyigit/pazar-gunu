@@ -24,7 +24,7 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 | Klasör | İçinde ne var |
 |---|---|
 | `kural/` | Oyun kuralları (`motor.gd`) ve 100 level (`leveller.gd`). Ekrandan bağımsız. |
-| `ekran/` | Giriş ekranı (`giris.gd`), harita (`harita.gd`, kartları `kart_parca.gd`), level ekranı (`oyun.gd`), dükkân (`dukkan.gd`), ayarlar (`ayarlar.gd`), rehber ve çırak örnekleri (`rehber.gd`, kendi kendine oynayan tezgâhı `rehber_sahne.gd`), kombo defteri (`defter.gd`), çizim araçları (`cizim.gd`), buz tutmuş kare (`buz.gd`), parçacık ve kombo sözü (`efekt.gd`) |
+| `ekran/` | Giriş ekranı (`giris.gd`), harita (`harita.gd`, kartları `kart_parca.gd`), level ekranı (`oyun.gd`), dükkân (`dukkan.gd`), ayarlar (`ayarlar.gd`), renk körü modu, büyük yazı ve sakin efektler (`gorunum.gd`), rehber ve çırak örnekleri (`rehber.gd`, kendi kendine oynayan tezgâhı `rehber_sahne.gd`), kombo defteri (`defter.gd`), çizim araçları (`cizim.gd`), buz tutmuş kare (`buz.gd`), parçacık ve kombo sözü (`efekt.gd`) |
 | `veri/` | Kaydın yazılıp okunması, Türkçe metinler, haritadaki yerler, çırak yazıları, ürün renkleri |
 | `ses/` | Efektler, pazarcı sesleri, şehir müzikleri |
 | `test/` | Kuralların prototiple aynı olduğunu denetleyen sınav |
@@ -43,7 +43,7 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 
 ## Henüz olmayanlar
 
-Altın paketleri ve gerçek satın alma, bulut kaydı, renk körü modu ve öteki görünüm ayarları.
+Altın paketleri ve gerçek satın alma, bulut kaydı.
 
 ## Kuralların sınavı
 

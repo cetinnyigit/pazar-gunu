@@ -27,7 +27,9 @@ static func on(ci, x, y, gen, sn, o = 1.0):
 	var b = gen / 2.0
 	var k = gen / 56.0
 	# Işık tahtada köşeden köşeye dalga gibi ilerler: her kare komşusundan biraz sonra parlar.
-	var u = fposmod(sn - (x + y) / gen * 0.09, ARA) / GECIS
+	# Sakin efektlerde ne ışık geçer ne parıltı yanar.
+	var an = INF if Gorunum.sakin else fposmod(sn - (x + y) / gen * 0.09, ARA)
+	var u = an / GECIS
 	if u < 1.0:
 		var i = b - 3 * k
 		var m = lerpf(-2.6, 2.6, u) * i
@@ -38,7 +40,7 @@ static func on(ci, x, y, gen, sn, o = 1.0):
 	Cizim.kutu(ci, Rect2(-b, -b, gen, gen), Color(1, 1, 1, 0), gen * 0.2, 3 * k, 0, KENAR)
 	Cizim.kutu(ci, Rect2(-b, -b, gen, gen).grow(-3 * k), Color(1, 1, 1, 0), gen * 0.15, 2 * k, 0, Color(1, 1, 1, 0.8))
 	# Işığın ardından sağ altta küçük parıltı
-	var p = (fposmod(sn - (x + y) / gen * 0.09, ARA) - 0.45) / 0.7
+	var p = (an - 0.45) / 0.7
 	if p > 0 and p < 1:
 		_yildiz(ci, Vector2(b - 11 * k, b - 12 * k), 9 * k * sin(p * PI))
 	Cizim.duzelt(ci)

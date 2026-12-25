@@ -200,7 +200,7 @@ static func boy(p, en):
 
 
 static func _soz_boyu(p, en):
-	return maxf(66.0, Cizim.satirlar("<b>" + p[2] + "</b>", 16, en - 126).size() * 20 + 24)
+	return maxf(66.0, Cizim.satirlar("<b>" + p[2] + "</b>", Gorunum.boy(16, 19), en - 126).size() * Gorunum.boy(20, 23.75) + 24)
 
 
 static func ciz(o, ci, p, y, en, m):
@@ -211,7 +211,7 @@ static func ciz(o, ci, p, y, en, m):
 			for i in range(SEKME.size()):
 				var r = Rect2(-en / 2.0 + (i % 3) * (w + 5), y - 2 + (i / 3) * 45, w, 40)
 				Cizim.kutu(ci, r, Cizim.SARI if i == p[1] else Cizim.BEYAZ, 11, 3)
-				Cizim.yazi(ci, ad[i], r.get_center().x, r.get_center().y, Cizim.sigan(ad[i], 13, w - 8), Cizim.INK)
+				Cizim.yazi(ci, ad[i], r.get_center().x, r.get_center().y, Cizim.sigan(ad[i], Gorunum.boy(13, 15), w - 8), Cizim.INK)
 				o.dugme_koy("rehber_sekme:" + str(i), Rect2(r.position + m, r.size))
 		"rehber_baslik":
 			if p[2] == "":
@@ -233,8 +233,8 @@ static func ciz(o, ci, p, y, en, m):
 			var sh = _soz_boyu(p, en)
 			var k = Rect2(-en / 2.0 + 96, y + h - sh, en - 96, sh)
 			ci.draw_style_box(_soz_stili(), k)
-			var yh = Cizim.satirlar("<b>" + p[2] + "</b>", 16, en - 126).size() * 20.0
-			Cizim.paragraf(ci, "<b>" + p[2] + "</b>", k.position.x + 15, k.get_center().y - yh / 2.0, 16, en - 126, Cizim.INK, 1.25, -1)
+			var yh = Cizim.satirlar("<b>" + p[2] + "</b>", Gorunum.boy(16, 19), en - 126).size() * Gorunum.boy(20, 23.75)
+			Cizim.paragraf(ci, "<b>" + p[2] + "</b>", k.position.x + 15, k.get_center().y - yh / 2.0, Gorunum.boy(16, 19), en - 126, Cizim.INK, 1.25, -1)
 		"noktalar":
 			for i in range(p[1]):
 				ci.draw_circle(Vector2((i - (p[1] - 1) / 2.0) * 14, y + 4.5), 4.5, Cizim.KIRMIZI if i == p[2] else Color("d9c9a6"), true, -1.0, true)

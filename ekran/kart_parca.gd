@@ -26,7 +26,7 @@ static func boy(p, en):
 		"uzun_baslik":
 			return [baslik_satirlari(p[1], en).size() * 25.2, 0, 2]
 		"metin":
-			return [Cizim.satirlar(p[1], 16, en).size() * 20.8, p[2], p[3]]
+			return [Cizim.satirlar(p[1], _p(), en).size() * _p() * 1.3, p[2], p[3]]
 		"sinirlar":
 			return [60.7, 10, 10]
 		"engeller":
@@ -34,11 +34,11 @@ static func boy(p, en):
 		"istek":
 			return [36, 0, 0]
 		"uyari":
-			return [Cizim.satirlar(p[1], 15, en - (30 if p[2] else 24)).size() * 18.75 + (22 if p[2] else 16), 8, 8]
+			return [Cizim.satirlar(p[1], Gorunum.boy(15, 18), en - (30 if p[2] else 24)).size() * Gorunum.boy(15, 18) * 1.25 + (22 if p[2] else 16), 8, 8]
 		"urunler":
 			return [48, 0, 2]
 		"yeni":
-			return [98, 6, 10]
+			return [maxf(98, Cizim.satirlar(p[2], _p(), en - 94).size() * _p() * 1.3) if Gorunum.buyuk else 98.0, 6, 10]
 		"dukkan_baslik":
 			return [34, 0, 2]
 		"satirlar":
@@ -51,8 +51,13 @@ static func boy(p, en):
 		"kurt":
 			return [((en - 8) / 2.0 - 22) / 3.0 + 41, 4, 8]
 		"yazi_altin":
-			return [_altin_satir(p, en)[0].size() * 20.8 + 6, 6, 10]
+			return [_altin_satir(p, en)[0].size() * _p() * 1.3 + 6, 6, 10]
 	return [0, 0, 0]
+
+
+## Pencerelerdeki düz yazının boyu.
+static func _p():
+	return Gorunum.boy(16, 19)
 
 
 static func ciz(ci, p, y, en):
@@ -68,7 +73,7 @@ static func ciz(ci, p, y, en):
 			for i in range(l.size()):
 				Cizim.yazi(ci, l[i], 0, y + 12.6 + i * 25.2, 24, Cizim.INK)
 		"metin":
-			Cizim.paragraf(ci, p[1], 0, y, 16, en, Cizim.INK)
+			Cizim.paragraf(ci, p[1], 0, y, _p(), en, Cizim.INK)
 		"sinirlar":
 			var w = (en - 14) / 3.0
 			for i in range(3):
@@ -76,14 +81,14 @@ static func ciz(ci, p, y, en):
 				var f = Dil.para(p[1] * Motor.STAR[i])
 				Cizim.kutu(ci, Rect2(x - w / 2.0, y, w, 60.7), Cizim.BEYAZ, 13, 3)
 				Cizim.resim(ci, "simge/yildiz1", x, y + 19.5, 21)
-				Cizim.yazi(ci, f, x, y + 42.3, Cizim.sigan(f, 17, w - 10), Cizim.INK)
+				Cizim.yazi(ci, f, x, y + 42.3, Cizim.sigan(f, Gorunum.boy(17, 19), w - 10), Cizim.INK)
 		"engeller":
 			var satir = _engel_satir(p[1], en)
 			for i in range(satir.size()):
 				var x = -satir[i][0] / 2.0
 				for ad in satir[i][1]:
 					Cizim.resim(ci, "engel/" + ad, x + 14, y + i * 40 + 14, 28)
-					x += 33 + Cizim.yazi(ci, Dil.t("obs." + ad), x + 33, y + i * 40 + 14, 15, Cizim.INK, -1, 0.0, Cizim.baloo) + 12
+					x += 33 + Cizim.yazi(ci, Dil.t("obs." + ad), x + 33, y + i * 40 + 14, Gorunum.boy(15, 18), Cizim.INK, -1, 0.0, Cizim.baloo) + 12
 		"istek":
 			var top = 18.0 * (p[1].size() - 1)
 			for q in p[1]:
@@ -97,14 +102,14 @@ static func ciz(ci, p, y, en):
 		"uyari":
 			var h = boy(p, en)[0]
 			Cizim.kutu(ci, Rect2(-en / 2.0, y, en, h), Cizim.BEYAZ if p[2] else Color("22386b"), 13, 3 if p[2] else 0)
-			Cizim.paragraf(ci, p[1], 0, y + (11 if p[2] else 8), 15, en - (30 if p[2] else 24), Cizim.INK if p[2] else Cizim.BEYAZ, 1.25)
+			Cizim.paragraf(ci, p[1], 0, y + (11 if p[2] else 8), Gorunum.boy(15, 18), en - (30 if p[2] else 24), Cizim.INK if p[2] else Cizim.BEYAZ, 1.25)
 		"urunler":
 			for i in range(5):
 				Cizim.resim(ci, "urun/" + str(p[1]) + "_" + str(i), (i - 2) * 53, y + 24, 48)
 		"yeni":
-			Cizim.resim(ci, "kisi/" + p[1] + "_happy", -en / 2.0 + 42, y + 49, 84)
-			var h = Cizim.satirlar(p[2], 16, en - 94).size() * 20.8
-			Cizim.paragraf(ci, p[2], -en / 2.0 + 94, y + 49 - h / 2.0, 16, en - 94, Cizim.INK, 1.3, -1)
+			Cizim.resim(ci, "kisi/" + p[1] + "_happy", -en / 2.0 + 42, y + boy(p, en)[0] / 2.0, 84)
+			var h = Cizim.satirlar(p[2], _p(), en - 94).size() * _p() * 1.3
+			Cizim.paragraf(ci, p[2], -en / 2.0 + 94, y + boy(p, en)[0] / 2.0 - h / 2.0, _p(), en - 94, Cizim.INK, 1.3, -1)
 		"dukkan_baslik":
 			var f = Dil.para(p[2])
 			var bos = Cizim.gen(" ", 24)
@@ -113,7 +118,7 @@ static func ciz(ci, p, y, en):
 			Cizim.resim(ci, "simge/altin", x + 17, y + 17, 34)
 			Cizim.yazi(ci, f, x + 44, y + 17, 19, Cizim.INK, -1)
 		"surum":
-			Cizim.yazi(ci, p[1], 0, y + 8, 13, Color(Cizim.INK, 0.6), 0, 0.0, Cizim.ince)
+			Cizim.yazi(ci, p[1], 0, y + 8, Gorunum.boy(13, 16), Color(Cizim.INK, 0.6), 0, 0.0, Cizim.ince)
 		"kurt":
 			for i in range(2):
 				_ciz_kurt(ci, p[1], p[2], Rect2(-en / 2.0 + i * ((en - 8) / 2.0 + 8), y, (en - 8) / 2.0, boy(p, en)[0]), i == 0)
@@ -163,9 +168,13 @@ static func _satir_yazi_eni(q, en):
 	return en - 22 - 46 - 9 - (d + 9 if d > 0 else 0.0)
 
 
+## Satırdaki açıklamanın boyu.
+static func _aciklama_boyu(q, en):
+	return Cizim.satirlar(q.yazi, Gorunum.boy(13, 16), en).size() * Gorunum.boy(16.2, 19.2) if q.yazi != "" else 0.0
+
+
 static func _satir_boyu(q, en):
-	var h = Cizim.satirlar(q.yazi, 13, _satir_yazi_eni(q, en)).size() * 16.2 if q.yazi != "" else 0.0
-	return maxf(46.0, h + 17.6) + 18
+	return maxf(46.0, _aciklama_boyu(q, _satir_yazi_eni(q, en)) + Gorunum.boy(17.6, 20.9)) + 18
 
 
 ## Her satırın yeri: [[satır, Rect2], ...]
@@ -188,10 +197,11 @@ static func ciz_satir(ci, q, r, basili):
 	Cizim.resim(ci, q.resim, x + 23, m, 46, 1.0, 0.0, s)
 	x += 55
 	var en = _satir_yazi_eni(q, r.size.x)
-	var yh = r.size.y - 18 if r.size.y > 64 else (17.6 + (Cizim.satirlar(q.yazi, 13, en).size() * 16.2 if q.yazi != "" else 0.0))
-	Cizim.yazi(ci, q.baslik, x, m - yh / 2.0 + 8.8, Cizim.sigan(q.baslik, 16, en), ink, -1)
+	var bh = Gorunum.boy(17.6, 20.9)
+	var yh = r.size.y - 18 if r.size.y > 64 else bh + _aciklama_boyu(q, en)
+	Cizim.yazi(ci, q.baslik, x, m - yh / 2.0 + bh / 2.0, Cizim.sigan(q.baslik, Gorunum.boy(16, 19), en), ink, -1)
 	if q.yazi != "":
-		Cizim.paragraf(ci, q.yazi, x, m - yh / 2.0 + 17.6, 13, en, ink, 16.2 / 13, -1)
+		Cizim.paragraf(ci, q.yazi, x, m - yh / 2.0 + bh, Gorunum.boy(13, 16), en, ink, Gorunum.boy(16.2, 19.2) / Gorunum.boy(13, 16), -1)
 	var g = _deger_gen(q)
 	if g > 0:
 		var h = 31.0 if q.altin else 27.0
@@ -206,7 +216,7 @@ static func ciz_satir(ci, q, r, basili):
 static func _engel_satir(adlar, en):
 	var o = []
 	for ad in adlar:
-		var g = 33 + Cizim.gen(Dil.t("obs." + ad), 15, Cizim.baloo)
+		var g = 33 + Cizim.gen(Dil.t("obs." + ad), Gorunum.boy(15, 18), Cizim.baloo)
 		if o.is_empty() or o[-1][0] + 12 + g > en:
 			o.append([g, [ad]])
 		else:
@@ -218,8 +228,8 @@ static func _engel_satir(adlar, en):
 ## Sonu para ile biten yazı: ["yazi_altin", metin, sayı, "+" ya da ""]. Para son satıra sığmazsa alta iner.
 static func _altin_satir(p, en):
 	var g = 30 + Cizim.gen(p[3] + Dil.para(p[2]), 19)
-	var l = Cizim.satirlar(p[1], 16, en)
-	var bos = Cizim.kelime_gen(" ", 16, Cizim.ince)
+	var l = Cizim.satirlar(p[1], _p(), en)
+	var bos = Cizim.kelime_gen(" ", _p(), Cizim.ince)
 	if l[-1].gen + bos + g > en:
 		l.append({"gen": 0.0, "s": []})
 	return [l, g, bos]
@@ -231,9 +241,9 @@ static func _ciz_altin(ci, p, y, en):
 	for i in range(l.size()):
 		var son = i == l.size() - 1
 		var x = -(l[i].gen + (q[1] + (q[2] if l[i].gen > 0 else 0.0) if son else 0.0)) / 2.0
-		var sy = y + 20.8 * (i + 0.5) + (3 if son else 0)
+		var sy = y + _p() * 1.3 * (i + 0.5) + (3 if son else 0)
 		for k in l[i].s:
-			Cizim.yazi(ci, k[0], x, sy, 16, Cizim.INK, -1, 0.0, Cizim.baloo if k[1] else Cizim.ince)
+			Cizim.yazi(ci, k[0], x, sy, _p(), Cizim.INK, -1, 0.0, Cizim.baloo if k[1] else Cizim.ince)
 			x += k[2] + q[2]
 		if son:
 			Cizim.resim(ci, "simge/altin", x + 13, sy, 26)

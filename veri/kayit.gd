@@ -10,7 +10,7 @@ const YENI = ".yeni"
 const YEDEK = ".yedek"
 ## Okunamayan kayıt silinmez, buraya alınır.
 const BOZUK = ".bozuk"
-const SURUM = 5
+const SURUM = 6
 const ISARET = "PZR1"
 ## Yedek en çok bu kadar saniyede bir yenilenir; art arda iki yazma aynı anda bozulursa eskisi sağlam kalsın diye.
 const YEDEK_ARASI = 60

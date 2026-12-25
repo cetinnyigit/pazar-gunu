@@ -13,11 +13,11 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 - 1-5. işler bitti, 6. iş (Android paketi) sürüyor: hata ayıklama APK'sı alındı, içeriği ve imzası doğrulandı. **Gerçek telefonda henüz denenmedi.**
 - Godot'suz denetimler geçiyor: eşlik fark 0 (30 oyun, 1047 durum), 100 level ve kural sabitleri prototiple aynı.
 - Godot 4.7.2 ile bütün sınavlar geçti: içe aktarma, `esitlik.gd` fark 0, `kayit.gd` hata 0, açılış.
-- Masaüstünde giriş, harita, level, hamle, kazanma, çırak seçimi, dükkân, ayarlar, defter rehber ve "Hamlen bitti" penceresi açıldı. Telefonda, sesle, çırağı yerleştirmede ve bölge sonunda denenmedi.
+- Masaüstünde giriş, harita, level, hamle, kazanma, çırak seçimi, dükkân, ayarlar, defter, rehber ve "Hamlen bitti" penceresi açıldı. Telefonda, sesle, çırağı yerleştirmede ve bölge sonunda denenmedi.
 
 ## 6. iş için kaynaktan görülenler
-- APK: `godot --headless --path . --export-debug "Android" <depo dışında bir yol>.apk`. Ayar `export_presets.cfg` içinde: arm64, API 24-36, tek izin titreşim. JDK ve SDK yolu Godot'nun Editör Ayarları'na yazılır, depoya girmez.
-- Hata ayıklama anahtarını her bilgisayarda Godot kendisi üretir. İki geliştiricinin APK'sı birbirinin üstüne kurulmaz; önce eski sürüm kaldırılır, kayıt silinir.
+- APK: `node .claude/betik/apk.mjs`. Kimin sürümü olduğunu `.claude/yerel.json` söyler: `{"gelistirici": "ege"}` ya da `"yigit"` (dosyada `godot` satırı varsa yanına eklenir). Profiller `export_presets.cfg` içinde: arm64, API 24-36, tek izin titreşim. JDK ve SDK yolu Godot'nun Editör Ayarları'na yazılır, depoya girmez.
+- Hata ayıklama anahtarını her bilgisayarda Godot kendisi üretir. Paket adları ayrı olduğu için iki sürüm aynı telefonda yan yana durur. Aynı kişinin APK'sı hep aynı bilgisayarda alınır; başka bilgisayarda alınan üstüne kurulmaz.
 - Telefonun kendi yedeği (`user_data_backup/allow`) kapalı, kararı 6. işte verilecek.
 - `oyun.gd` `_notification` arka plana geçişi işliyor, geri dönüşü (`APPLICATION_RESUMED`) işlemiyor. Aramadan sonra ses telefonda denenmeli.
 - Üç katman her karede yeniden çiziliyor (`oyun.gd` `_process`), durgun ekranda da. Telefonda ölçülmeden değiştirilmesin.

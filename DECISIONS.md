@@ -4,9 +4,10 @@ Kodu okuyunca nedeni anlaşılmayan, geri dönüşü pahalı ya da prototipten a
 
 Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **Prototip**.
 
-## 2026-12-25: Android paket adı `com.pazargunu.oyun` (geçici, onay bekliyor)
-**Neden:** Godot'nun `com.example` adı Play'de kabul edilmez, denemeler için bir ad gerekliydi.
-**Sonuç:** Mağazaya ilk yüklemeden sonra bir daha değiştirilemez; yüklemeden önce iki geliştirici onaylar. Ad değişirse telefondaki deneme kaydı yeni sürüme geçmez.
+## 2026-12-26: Android paket adları
+**Neden:** İki geliştiricinin deneme sürümü aynı telefonda, birbirinin kaydını silmeden durmalı.
+**Sonuç:** Yayın `com.pazargunu.oyun` ("Android" profili), denemeler `com.pazargunu.oyun.ege` ve `com.pazargunu.oyun.yigit`. Telefonda ayırt edilsin diye görünen adları "Pazar Günü Ege" ve "Pazar Günü Yiğit". Ortak bir ayar üç profilde birden değiştirilir; `apk.mjs` ayrılan profili kabul etmez.
+**Bekleyen:** Yayın adı geçicidir, stüdyo adı belirlenince değişecek. Play'e ilk yüklemeden sonra değiştirilemez.
 
 ## 2026-12-25: Bir birim bir dp'dir, tuval 390'a sabit değil
 **Neden:** `expand` kısa ekranda her şeyi birlikte küçültüyordu: 320x568'de 48'lik düğme 32 oluyordu. Prototipte düğme aynı kalır, tahta küçülür.

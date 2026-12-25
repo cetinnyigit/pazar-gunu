@@ -1,0 +1,7 @@
+{
+"ui": {
+ "version": "Sürüm {v}",
+ "saveBadT": "Kayıt okunamadı",
+ "saveBadP": "Oyunun kaydı bozulmuş, yeni bir oyun başlıyor. Eski dosya telefonunda saklandı."
+}
+}

@@ -25,7 +25,7 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 |---|---|
 | `kural/` | Oyun kuralları (`motor.gd`) ve 100 level (`leveller.gd`). Ekrandan bağımsız. |
 | `ekran/` | Giriş ekranı (`giris.gd`), harita (`harita.gd`, kartları `kart_parca.gd`), level ekranı (`oyun.gd`), çizim araçları (`cizim.gd`), parçacık ve kombo sözü (`efekt.gd`) |
-| `veri/` | Türkçe metinler, haritadaki yerler, çırak yazıları, ürün renkleri |
+| `veri/` | Kaydın yazılıp okunması, Türkçe metinler, haritadaki yerler, çırak yazıları, ürün renkleri |
 | `ses/` | Efektler, pazarcı sesleri, şehir müzikleri |
 | `test/` | Kuralların prototiple aynı olduğunu denetleyen sınav |
 | `arac/` | Çizim, ses ve levelleri prototipten yeniden aktaran betikler |
@@ -37,16 +37,18 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 - Açılış kartı, çırak seçimi, yeni yolculukta ekip seçimi, 3 can, +5 hamle, 4 güç
 - Harita: 11 bölge, yıldız kapıları, level kartı, eski leveli tekrar oynama
 - Giriş ekranı, pazarcı seçimi ve şehre göre menü müziği
-- Kendiliğinden kayıt
+- Dükkân (güçler oyun içi altınla), ayarlar, Android geri tuşu
+- Kendiliğinden kayıt; dosya bozulursa yedekten açılır
 
 ## Henüz olmayanlar
 
-Dükkân, kayıt kodu, rehber ve çırak örnekleri, kombo defteri, renk körü modu ve öteki görünüm ayarları. Haritadaki rehber ve defter düğmeleri ile kesedeki artı, kendi ekranları gelene kadar gizlidir. Gücü biten düğmeye basınca küçük bir satın alma penceresi çıkar.
+Altın paketleri ve gerçek satın alma, bulut kaydı, rehber ve çırak örnekleri, kombo defteri, renk körü modu ve öteki görünüm ayarları. Haritadaki rehber ve defter düğmeleri kendi ekranları gelene kadar gizlidir.
 
 ## Kuralların sınavı
 
     godot --headless --path . --import
     godot --headless --path . -s res://test/esitlik.gd
+    godot --headless --path . -s res://test/kayit.gd
 
 Sonunda `fark 0` yazmalı. Level verisi ya da prototipin kuralları değişirse beklenen sonuçlar `node test/uret.js <engine.js> 1` ile yeniden üretilir.
 

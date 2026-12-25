@@ -3,7 +3,6 @@ extends Control
 ## Kurallar Motor'dadır. Bu dosya Motor'un verdiği adımları sırayla oynatır ve çizer.
 ## Süreler ve ölçüler prototipteki game.js ve index.html ile aynıdır.
 
-const KAYIT = "user://kayit.dat"
 const DUSME = [0.35, 0.05, 0.5, 1.18]
 const ZIP = [0.3, 1.5, 0.5, 1.0]
 const ISARET = [0.47, 0.7, 0.92]
@@ -29,6 +28,7 @@ var giris = null
 var harita = null
 ## Eski bir level tekrar oynanırken kenarda bekleyen asıl oyun.
 var bekleyen = null
+var titresim = true
 var sn = 0.0
 var mesgul = false
 var hizli = false
@@ -99,6 +99,8 @@ func _ready():
 	olc()
 	get_viewport().size_changed.connect(olc)
 	giris_ac()
+	if Kayit.okunamadi:
+		pencere_ac([["baslik", Dil.t("ui.saveBadT")], ["yazi", Dil.t("ui.saveBadP")], ["dugme", "kapat", Dil.t("ui.ok"), -1]])
 
 
 # ---- ekran geçişi ----
@@ -153,27 +155,60 @@ func tekrar_oyna(n):
 
 
 func _notification(ne):
-	if ne == NOTIFICATION_APPLICATION_PAUSED or ne == NOTIFICATION_APPLICATION_FOCUS_OUT or ne == NOTIFICATION_WM_CLOSE_REQUEST:
+	if ne == NOTIFICATION_WM_GO_BACK_REQUEST:
+		geri()
+	elif ne == NOTIFICATION_APPLICATION_PAUSED or ne == NOTIFICATION_APPLICATION_FOCUS_OUT or ne == NOTIFICATION_WM_CLOSE_REQUEST:
 		if S != null and not mesgul:
 			kaydet()
 
 
+## Android'in geri tuşu: önce açık pencereyi kapatır, sonra bir önceki ekrana döner, girişte oyundan çıkar.
+## Karar bekleyen pencerelerde (hamle bitti, çırak seçimi) bir şey yapmaz; oyuncu yanlışlıkla can kaybetmesin.
+func geri():
+	if mesgul:
+		return
+	basili = ""
+	if pencere != null:
+		var adlar = []
+		for p in pencere.parca:
+			if p[0] == "dugme":
+				adlar.append(p[1])
+			elif p[0] == "sira":
+				for q in p.slice(1):
+					adlar.append(q[0])
+		if adlar.has("kapat"):
+			bas("kapat")
+		elif adlar.has("harita"):
+			bas("harita")
+		elif adlar.has("yola"):
+			if ekran == "harita":
+				pencere = null
+			else:
+				haritaya()
+	elif ekran == "giris":
+		if S != null:
+			kaydet()
+		get_tree().quit()
+	elif ekran == "harita":
+		giris_ac()
+	elif kart != null:
+		kart_kapat()
+	elif nisan != "" or renk_sec:
+		nisan = ""
+		renk_sec = false
+		ipucu = ""
+	elif taslak == null or taslak.pre:
+		kaydet()
+		haritaya()
+
+
 func kaydet():
-	var f = FileAccess.open(KAYIT, FileAccess.WRITE)
-	if f != null:
-		f.store_var({"surum": 3, "bekleyen": bekleyen, "S": sirada if sirada != null else S, "hazine": hazine, "taslak": taslak, "ses": Ses.efekt_acik, "soz": Ses.soz_acik, "muzik": Ses.muzik_acik})
-		f.close()
+	Kayit.yaz({"bekleyen": bekleyen, "S": sirada if sirada != null else S, "hazine": hazine, "taslak": taslak, "ses": Ses.efekt_acik, "soz": Ses.soz_acik, "muzik": Ses.muzik_acik, "titresim": titresim})
 
 
 func yukle():
-	if not FileAccess.file_exists(KAYIT):
-		return
-	var f = FileAccess.open(KAYIT, FileAccess.READ)
-	if f == null:
-		return
-	var d = f.get_var()
-	f.close()
-	if not (d is Dictionary) or not d.get("surum", 0) in [1, 2, 3]:
+	var d = Kayit.oku()
+	if d == null:
 		return
 	S = d["S"]
 	hazine = d["hazine"]
@@ -182,6 +217,7 @@ func yukle():
 	Ses.soz_acik = d["soz"]
 	# Birinci sürümde müzik ayarı ve varılan bölge yoktu.
 	Ses.muzik_acik = d.get("muzik", true)
+	titresim = d.get("titresim", true)
 	# Harita gelmeden önce bölgeler yıldızsız açılıyordu; o kayıtlarda varılan bölge açık kalır.
 	var varilan = S.semt if S != null and (d.surum < 3 or S.day > 0 or S.live) and not S.get("replay", false) else 0
 	hazine["open"] = maxi(hazine.get("open", 0), varilan)
@@ -196,6 +232,13 @@ func yeni_bolge(semt, kim, ekip = []):
 	sirada.live = false
 	taslak = null
 	hazine.games += 1
+
+
+## Bölge, bölgeye girerken eldeki ekiple baştan başlar.
+func bolge_bastan(kim):
+	yeni_bolge(S.semt, kim, S["from"] if S.choose > 0 else S.start)
+	kaydet()
+	haritaya()
 
 
 ## Ekran boyuna göre her parçanın yeri.
@@ -375,7 +418,8 @@ func de(metin, sure = 0.0):
 
 
 func titre(ms):
-	Input.vibrate_handheld(ms)
+	if titresim:
+		Input.vibrate_handheld(ms)
 
 
 # ---- yerler ----
@@ -1305,8 +1349,7 @@ func guc_bas(k):
 		de(Dil.t("ui.uses"), 1.5)
 		return
 	if hazine.bag[k] < 1:
-		var p = Dil.t("power." + k)
-		pencere_ac([["baslik", p[0]], ["resim", "guc/" + k, 84], ["yazi", p[1]], ["dugme", "al:" + k, "+1", Motor.POWER[k].price], ["sira", ["kapat", Dil.t("ui.close"), 0]]])
+		Dukkan.ac(self)
 		return
 	if k == "simit":
 		harca(k)
@@ -1483,8 +1526,8 @@ func kaybetti():
 	])
 
 
-## Bir can yakar. Can kaldıysa aynı level aynı çıraklarla yeniden başlar, kalmadıysa bölge baştan.
-func can_yak():
+## Bir can yakar. sessiz: oyuncu ayarlardan kendisi istedi, can kaldıysa pencere açılmadan başlar. Can kaldıysa aynı level aynı çıraklarla yeniden başlar, kalmadıysa bölge baştan.
+func can_yak(sessiz = false):
 	if S.get("replay", false):
 		yuz("sad")
 		pencere_ac([["kisi", S.char, "sad"], ["baslik", Dil.t("ui.noStar")], ["yazi", Dil.t("ui.noStarP")], ["sira", ["harita", Dil.t("ui.map"), 0], ["tekrar", Dil.t("ui.retry"), 1]]])
@@ -1504,6 +1547,10 @@ func can_yak():
 	hazine.games += 1
 	Motor.retry(S)
 	S.live = false
+	if sessiz:
+		kaydet()
+		gir()
+		return
 	boya()
 	yuz("sad")
 	kaydet()
@@ -1532,21 +1579,6 @@ func takim_bas(i):
 	var q = S["from"][i]
 	pencere.parca[1][1] = "<b>" + Cirak.ad(q.id, sehir()) + ":</b> " + Cirak.aciklama(q.id, q.lv, sehir())
 	pencere.parca[3][2] = Dil.t("ui.teamGo", {"n": tutulan.size(), "t": S.choose})
-
-
-func ayarlar():
-	var l = [
-		["baslik", Dil.t("ui.settings")],
-		["dugme", "ses", Dil.t("ui.sound") + ": " + Dil.t("ui.on" if Ses.efekt_acik else "ui.off"), -2],
-		["dugme", "muzik", Dil.t("ui.music") + ": " + Dil.t("ui.on" if Ses.muzik_acik else "ui.off"), -2],
-		["dugme", "soz", Dil.t("ui.voice") + ": " + Dil.t("ui.on" if Ses.soz_acik else "ui.off"), -2],
-	]
-	if ekran == "level":
-		l.append(["dugme", "bastan", Dil.t("ui.again1"), -2])
-		l.append(["sira", ["harita", Dil.t("ui.map"), 0], ["kapat", Dil.t("ui.close"), 1]])
-	else:
-		l.append(["sira", ["kapat", Dil.t("ui.close"), 1]])
-	pencere_ac(l)
 
 
 # ---- çırak seçimi ----
@@ -1674,9 +1706,11 @@ func bas(ad):
 			sutun_bilgi(int(p[1]))
 		return
 	Ses.cal("dokun")
+	if Ayarlar.bas(self, p[0]):
+		return
 	match p[0]:
 		"menu":
-			ayarlar()
+			Ayarlar.ac(self)
 		"kapat":
 			pencere = null
 		"urun_sec":
@@ -1702,41 +1736,17 @@ func bas(ad):
 			sonraki(false)
 		"sonraki_pre":
 			sonraki(true)
-		"ses":
-			Ses.efekt_acik = not Ses.efekt_acik
-			kaydet()
-			ayarlar()
-		"soz":
-			Ses.soz_acik = not Ses.soz_acik
-			kaydet()
-			ayarlar()
-			Ses.soyle(S.char, "c3")
-		"muzik":
-			Ses.muzik_acik = not Ses.muzik_acik
-			kaydet()
-			ayarlar()
 		"harita":
 			haritaya()
 		"tekrar":
 			tekrar_oyna(Motor.lv(S))
-		"bastan":
-			if S.get("replay", false):
-				tekrar_oyna(Motor.lv(S))
-				return
-			pencere_ac([["baslik", Dil.t("ui.sure1")], ["yazi", Dil.t("ui.sure1P", {"n": S.lives - 1}) if S.lives > 1 else Dil.t("ui.sure1L")], ["sira", ["kapat", Dil.t("ui.cancel"), 0], ["birak", Dil.t("ui.start"), 1]]])
 		"birak":
 			pencere = null
 			can_yak()
+		"dukkan":
+			Dukkan.ac(self)
 		"al":
-			var g = p[1]
-			if hazine.coins >= Motor.POWER[g].price:
-				hazine.coins -= Motor.POWER[g].price
-				hazine.bag[g] += 1
-				Ses.cal("kasa_sesi")
-				pencere = null
-				kaydet()
-			else:
-				Ses.cal("olmaz")
+			Dukkan.al(self, p[1])
 		"ek":
 			if hazine.coins < Motor.MORE.price:
 				Ses.cal("olmaz")
@@ -2474,6 +2484,10 @@ func _ciz_parca(ci, p, y, en, m, tasan):
 				if q.lv > 1:
 					_ciz_seviye(ci, r.position.x + 6, r.position.y - 10, q.lv)
 				dugme_koy("takim:" + str(i), Rect2(r.position + m, r.size))
+		"satirlar":
+			for q in KartParca.satir_yerleri(p, y, en):
+				KartParca.ciz_satir(ci, q[0], q[1], basili == q[0].ad and q[0].acik)
+				dugme_koy(q[0].ad, Rect2(q[1].position + m, q[1].size))
 		_:
 			KartParca.ciz(ci, p, y, en)
 

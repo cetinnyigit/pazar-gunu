@@ -10,17 +10,18 @@ Klasör düzeni ve kısayollar için `BENIOKU.md` dosyasını oku.
 - Ekranlar ve akış: `prototip/game.js`. Ölçü ve renkler: `prototip/index.html` içindeki stiller.
 - Kurallar: `prototip/engine.js`. Efekt ve sesler: `prototip/fx.js`. Çizimler: `prototip/art*.js`. Rehber: `prototip/guide.js`.
 - Prototipi açmak için `prototip/` içinde `npx serve` ya da `python -m http.server` çalıştır.
+- Oyun Google Play ve App Store için yapılıyor. Prototipte yalnız tarayıcı için olan şeyler (kayıt kodu gibi) taşınmaz, telefondaki doğrusu yapılır. Farkı önce kullanıcıya söyle.
 - `prototip/` klasörü değiştirilmez. Oyunda prototipten farklı bir şey yapılacaksa önce kullanıcıya sor.
 
 ## Çalışma biçimi
 
 - Kullanıcıyla Türkçe konuş. Kod yorumları, fonksiyon ve değişken adları da Türkçedir; var olan üslubu sürdür.
-- Oyuncunun gördüğü hiçbir metin koda yazılmaz. `veri/tr.json` içinde durur, `Dil.t("ui.ad")` ile okunur.
+- Oyuncunun gördüğü hiçbir metin koda yazılmaz. `veri/tr.json` içinde durur, `Dil.t("ui.ad")` ile okunur. O dosya prototipten aktarılır; yalnız bu oyunda olan yazılar `veri/tr_ek.json` içine girer.
 - Kurallar (`kural/`) ekranı bilmez. Ekran kuralı kendi hesaplamaz, `Motor` fonksiyonlarını çağırır.
-- `ekran/oyun.gd` büyüktür. Yeni ekran oraya eklenmez, kendi dosyasını alır: `giris.gd`, `harita.gd`, `dukkan.gd`, `rehber.gd`, `defter.gd`.
+- `ekran/oyun.gd` büyüktür. Yeni ekran oraya eklenmez, kendi dosyasını alır: `giris.gd`, `harita.gd`, `dukkan.gd`, `ayarlar.gd`, `rehber.gd`, `defter.gd`.
 - Çizimde `Cizim` araçlarını kullan (kutu, yazı, düğme, resim). Ölçüler 390 birim genişliğe göredir.
 - Resim ve efektler elle yapılmaz, `arac/aktar.mjs` ile prototipten aktarılır.
-- Kayıt biçimini değiştirirsen `surum` sayısını artır ve eski kaydı okumaya devam et.
+- Kayıt `veri/kayit.gd` üzerinden yazılır ve okunur, dosyaya doğrudan yazılmaz. Biçimini değiştirirsen oradaki `SURUM` sayısını artır ve eski kaydı okumaya devam et.
 - Büyük bir işe başlamadan önce kısa bir plan göster. Bir seferde bir ekran bitir.
 
 ## Her işin sonunda
@@ -29,9 +30,10 @@ Klasör düzeni ve kısayollar için `BENIOKU.md` dosyasını oku.
 
     godot --headless --path . --import
     godot --headless --path . -s res://test/esitlik.gd
+    godot --headless --path . -s res://test/kayit.gd
     godot --path . --quit-after 600
 
-İkincisi `fark 0` yazmalı, hiçbirinde hata çıkmamalı. Kurallara dokunmadığın hâlde `fark` çıkıyorsa bir şeyi bozmuşsundur.
+İkincisi `fark 0`, üçüncüsü `hata 0` yazmalı, hiçbirinde hata çıkmamalı. Kurallara dokunmadığın hâlde `fark` çıkıyorsa bir şeyi bozmuşsundur.
 Ekran işlerinde oyunu açıp görüntüyü prototiple karşılaştır, sonra bitti de.
 
 ## Git
@@ -45,10 +47,10 @@ Ekran işlerinde oyunu açıp görüntüyü prototiple karşılaştır, sonra bi
 
 1. ~~Giriş ekranı ve pazarcı seçimi, menü müziği~~ (bitti)
 2. ~~Harita: 11 bölge, 100 level, yıldız kapıları, zabıta, eski leveli tekrar oynama~~ (bitti)
-3. Dükkân (şimdilik para çekmeden) ve ayarların tamamı, girişteki kayıt kodu
+3. ~~Sağlam kayıt, dükkân (altın paketleri 7. işe kadar gizli), ayarlar, Android geri tuşu~~ (bitti)
 4. Rehber, çırak örnekleri, kombo defteri
 5. Renk körü modu, büyük yazı, sakin efektler
-6. Android paketi: gerçek telefonda deneme, akıcılık ölçümü, aramadan sonra sesin geri gelmesi
-7. iOS paketi, sonra mağaza içi satın alma ve reklam
+6. Android paketi: gerçek telefonda deneme, akıcılık ölçümü, aramadan sonra sesin geri gelmesi, titreşim izni, telefonun kendi yedeği (Google)
+7. iOS paketi, bulut kaydı (Play Games ve iCloud), sonra mağaza içi satın alma ve reklam, gizlilik politikası bağlantısı
 
-Dükkân gelene kadar biten güç küçük bir pencereden alınır ve kesedeki artı gizlidir. Haritadaki rehber ve defter düğmeleri de kendi ekranları gelene kadar gizlidir. Hepsi geçicidir; o ekranlar gelince açılır.
+Haritadaki rehber ve defter düğmeleri ile ayarlardaki rehber düğmesi kendi ekranları gelene kadar gizlidir. Altın paketleri gerçek satın alma bağlanana kadar gösterilmez; fiyatı mağaza verir, koda yazılmaz. Oyun parası herkeste altındır, dil düğmesi ikinci dille birlikte gelir.

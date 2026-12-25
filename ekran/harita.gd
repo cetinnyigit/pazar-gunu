@@ -570,11 +570,14 @@ func ciz_cubuk(ci):
 	var sag = yer.x + yer.en - 10
 	var y = b.ust_pay
 	var para = Dil.para(sahip.hazine.coins)
-	# Dükkân gelince kesenin yanına artı düğmesi eklenecek.
-	var g = 6 + 5 + 34 + 6 + Cizim.gen(para, 19) + 12
-	Cizim.kutu(ci, Rect2(sol, y, g, 48), Cizim.KAGIT, 16, 3, 4)
-	Cizim.resim(ci, "simge/altin", sol + 25, y + 24, 34)
-	Cizim.yazi(ci, para, sol + 51, y + 24, 19, Cizim.INK, -1)
+	var g = 6 + 5 + 34 + 6 + Cizim.gen(para, 19) + 35 + 12
+	var ky = y + (3 if sahip.basili == "dukkan" else 0)
+	Cizim.kutu(ci, Rect2(sol, ky, g, 48), Cizim.KAGIT, 16, 3, 1 if ky > y else 4)
+	Cizim.resim(ci, "simge/altin", sol + 25, ky + 24, 34)
+	Cizim.yazi(ci, para, sol + 51, ky + 24, 19, Cizim.INK, -1)
+	Cizim.kutu(ci, Rect2(sol + g - 40, ky + 11.5, 25, 25), Cizim.YESIL, 8, 2)
+	Cizim.yazi(ci, "+", sol + g - 27.5, ky + 24, 17, Cizim.BEYAZ)
+	sahip.dugme_koy("dukkan", Rect2(sol, y, g, 48))
 	var kalp = Cizim.doku("simge/kalp1")
 	var kh = 21.0 * kalp.get_height() / kalp.get_width()
 	var cx = sol + g + 8

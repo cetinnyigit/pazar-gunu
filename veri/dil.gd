@@ -1,12 +1,15 @@
 class_name Dil
 extends RefCounted
-## Bütün yazılar veri/tr.json dosyasındadır. Yeni dil için aynı yapıda başka bir dosya yüklenir.
+## Bütün yazılar veri/tr.json dosyasındadır; o dosya prototipten aktarılır. Yalnız bu oyunda olan yazılar tr_ek.json içindedir. Yeni dil için aynı yapıda başka bir dosya yüklenir.
 
 static var yazi = {}
 
 
 static func yukle(yol = "res://veri/tr.json"):
 	yazi = JSON.parse_string(FileAccess.get_file_as_string(yol))
+	var ek = JSON.parse_string(FileAccess.get_file_as_string(yol.replace(".json", "_ek.json")))
+	for k in ek:
+		yazi[k].merge(ek[k], true)
 
 
 ## "ui.level" gibi noktalı adla yazıyı verir, {n} gibi yerleri doldurur.

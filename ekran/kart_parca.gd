@@ -1,6 +1,6 @@
 class_name KartParca
 extends RefCounted
-## Harita pencerelerinin parçaları: hedef şeridi, yıldız sınırları, engeller, sipariş, uyarı kutusu, yeni pazarcı.
+## Harita, dükkân ve ayar pencerelerinin parçaları: satırlar, hedef şeridi, yıldız sınırları, engeller, sipariş, uyarı kutusu, yeni pazarcı.
 ## Pencereyi oyun.gd çizer, tanımadığı parçayı buraya sorar. Ölçüler prototipteki #box stillerinden.
 
 const TUR_RENK = {"hasilat": "3da32d", "siparis": "7a3fc4", "sure": "f2551f", "kasa": "b9713a", "temizlik": "1f9fb8"}
@@ -39,6 +39,15 @@ static func boy(p, en):
 			return [48, 0, 2]
 		"yeni":
 			return [98, 6, 10]
+		"dukkan_baslik":
+			return [34, 0, 2]
+		"satirlar":
+			var h = -7.0
+			for q in p[1]:
+				h += _satir_boyu(q, en) + 7
+			return [h, p[2], 20]
+		"surum":
+			return [16, 12, 0]
 		"yazi_altin":
 			return [_altin_satir(p, en)[0].size() * 20.8 + 6, 6, 10]
 	return [0, 0, 0]
@@ -94,6 +103,15 @@ static func ciz(ci, p, y, en):
 			Cizim.resim(ci, "kisi/" + p[1] + "_happy", -en / 2.0 + 42, y + 49, 84)
 			var h = Cizim.satirlar(p[2], 16, en - 94).size() * 20.8
 			Cizim.paragraf(ci, p[2], -en / 2.0 + 94, y + 49 - h / 2.0, 16, en - 94, Cizim.INK, 1.3, -1)
+		"dukkan_baslik":
+			var f = Dil.para(p[2])
+			var bos = Cizim.gen(" ", 24)
+			var g = Cizim.gen(p[1], 24) + bos + 44 + Cizim.gen(f, 19)
+			var x = -g / 2.0 + Cizim.yazi(ci, p[1], -g / 2.0, y + 17, 24, Cizim.INK, -1) + bos
+			Cizim.resim(ci, "simge/altin", x + 17, y + 17, 34)
+			Cizim.yazi(ci, f, x + 44, y + 17, 19, Cizim.INK, -1)
+		"surum":
+			Cizim.yazi(ci, p[1], 0, y + 8, 13, Color(Cizim.INK, 0.6), 0, 0.0, Cizim.ince)
 		"yazi_altin":
 			_ciz_altin(ci, p, y, en)
 
@@ -108,6 +126,57 @@ static func _baslik_satir(metin, en):
 		else:
 			o[-1] = deneme
 	return o
+
+
+## Dükkân ve ayar satırı: solda resim, ortada başlık ve açıklama, sağda sarı değer kutusu.
+static func _deger_gen(q):
+	if q.deger == "":
+		return 0.0
+	return Cizim.gen(q.deger, 15) + 18 + (23 if q.altin else 0)
+
+
+static func _satir_yazi_eni(q, en):
+	var d = _deger_gen(q)
+	return en - 22 - 46 - 9 - (d + 9 if d > 0 else 0.0)
+
+
+static func _satir_boyu(q, en):
+	var h = Cizim.satirlar(q.yazi, 13, _satir_yazi_eni(q, en)).size() * 16.2 if q.yazi != "" else 0.0
+	return maxf(46.0, h + 17.6) + 18
+
+
+## Her satırın yeri: [[satır, Rect2], ...]
+static func satir_yerleri(p, y, en):
+	var o = []
+	for q in p[1]:
+		var h = _satir_boyu(q, en)
+		o.append([q, Rect2(-en / 2.0, y, en, h)])
+		y += h + 7
+	return o
+
+
+static func ciz_satir(ci, q, r, basili):
+	var s = 1.0 if q.acik else 0.5
+	var ink = Cizim.KAGIT.lerp(Cizim.INK, s)
+	r.position.y += 2 if basili else 0
+	Cizim.kutu(ci, r, Cizim.KAGIT.lerp(Cizim.BEYAZ, s), 14, 3, 1 if basili else 3, ink)
+	var m = r.get_center().y
+	var x = r.position.x + 11
+	Cizim.resim(ci, q.resim, x + 23, m, 46, 1.0, 0.0, s)
+	x += 55
+	var en = _satir_yazi_eni(q, r.size.x)
+	var yh = r.size.y - 18 if r.size.y > 64 else (17.6 + (Cizim.satirlar(q.yazi, 13, en).size() * 16.2 if q.yazi != "" else 0.0))
+	Cizim.yazi(ci, q.baslik, x, m - yh / 2.0 + 8.8, Cizim.sigan(q.baslik, 16, en), ink, -1)
+	if q.yazi != "":
+		Cizim.paragraf(ci, q.yazi, x, m - yh / 2.0 + 17.6, 13, en, ink, 16.2 / 13, -1)
+	var g = _deger_gen(q)
+	if g > 0:
+		var h = 31.0 if q.altin else 27.0
+		x = r.end.x - 11 - g
+		Cizim.kutu(ci, Rect2(x, m - h / 2.0, g, h), Cizim.KAGIT.lerp(Cizim.SARI, s), 10, 2, 0, ink)
+		if q.altin:
+			Cizim.resim(ci, "simge/altin", x + 18.5, m, 19, 1.0, 0.0, s)
+		Cizim.yazi(ci, q.deger, x + g - 9, m, 15, ink, 1)
 
 
 ## Engeller sığmazsa alt satıra geçer. Her satır: [genişlik, adlar]

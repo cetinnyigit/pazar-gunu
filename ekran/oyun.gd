@@ -496,7 +496,9 @@ func gorev_kutulari(n):
 	if n == 1:
 		return [Rect2(h.position.x, h.position.y, minf(150.0, en), h.size.y)]
 	if S.timed:
-		return [Rect2(h.position.x, h.position.y, 42, h.size.y), Rect2(h.position.x + 48, h.position.y, minf(150.0, en - 48), h.size.y)]
+		# Dar ekranda para hedefi, puanın solundaki boşluktan biraz yer alır.
+		var w = minf(150.0, en - 48 + (6 if en < 138 else 0))
+		return [Rect2(h.position.x, h.position.y, 42, h.size.y), Rect2(h.position.x + 48, h.position.y, w, h.size.y)]
 	var g = (en - 6) / 2.0
 	return [Rect2(h.position.x, h.position.y, g, h.size.y), Rect2(h.position.x + g + 6, h.position.y, g, h.size.y)]
 
@@ -2097,7 +2099,9 @@ func _ciz_gorev(ci, r, g, i, iki):
 	var ara = 2 if iki else 5
 	var top = rs + ara + yg + eg
 	if top > w - 10 and not bitti:
-		boy = Cizim.sigan(metin, boy, w - 12 - rs - ara - eg)
+		# Dar kutuda önce simge küçülür, sayı okunur kalsın diye yazı ondan sonra.
+		rs = maxf(20.0, w - 10 - ara - yg - eg)
+		boy = Cizim.sigan(metin, boy, w - 10 - rs - ara - eg)
 		yg = Cizim.gen(metin, boy)
 		top = rs + ara + yg + eg
 	var x0 = m.x - top / 2.0

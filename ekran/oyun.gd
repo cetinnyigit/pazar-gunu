@@ -66,7 +66,7 @@ var animler = []
 var vurus = {}
 var tasinan = []
 ## Çırak seçiminde büyük yazının ne kadar kısıldığı: [hangi seçim, kısma]
-var taslak_kis = [null, 0.0]
+var taslak_kis = [null, 0.0, 0.0]
 var dusen = []
 var yigin = {"x": 0.0, "y": 0.0, "o": 1.0}
 var sarsinti = [0.0, 0.0, 0.0]
@@ -261,7 +261,11 @@ func bolge_bastan(kim):
 
 ## Ekran boyuna göre her parçanın yeri.
 func olc():
+	var olcegi = Gorunum.ekran_olcegi(Vector2(get_window().size))
+	if not is_equal_approx(get_window().content_scale_factor, olcegi):
+		get_window().content_scale_factor = olcegi
 	var b = get_viewport_rect().size
+	Gorunum.ekran_boyu = b.y
 	var ust = 8.0
 	var alt = 8.0
 	if OS.has_feature("mobile"):
@@ -279,16 +283,22 @@ func olc():
 	var ondeki = c * 1.12 + 6
 	var tezgah = 3 + ondeki + 6 + c * 7 + 10
 	var toplam = 76 + 6 + 46 + 6 + kasa_y + tezgah + 11 + 52
+	# Sığmayan birkaç birimi prototipteki gibi satırlar paylaşır: önce hesap ve alt sıra, sonra üst panel daralır.
+	var fazla = clampf(toplam + 6 - (b.y - ust - alt), 0.0, 12.0)
+	var alt_h = 52 - minf(4.0, fazla * 0.5)
+	var hesap_h = 46 - minf(6.0, fazla - (52 - alt_h))
+	var hud_h = 76 - (fazla - (52 - alt_h) - (46 - hesap_h))
+	toplam -= fazla
 	var y = ust + maxf(0.0, (b.y - ust - alt - toplam - 6) / 2.0)
 	var kx = (b.x - (c * 6 + 20)) / 2.0
-	var ky = y + 134
+	var ky = y + hud_h + hesap_h + 12
 	yer = {
 		"c": c, "w": w, "x": x, "en": b.x, "boy": b.y, "ust_pay": ust, "alt_pay": alt,
-		"hud": Rect2(x, y, w, 76), "hesap": Rect2(x, y + 82, w, 46),
+		"hud": Rect2(x, y, w, hud_h), "hesap": Rect2(x, y + hud_h + 6, w, hesap_h),
 		"kx": kx, "tente": ky, "kasa": Rect2(kx, ky + kasa_y, c * 6 + 20, tezgah),
 		"sira": Rect2(kx + 10, ky + kasa_y + 3, c * 6, ondeki),
 		"tahta": Rect2(kx + 10, ky + kasa_y + 9 + ondeki, c * 6, c * 7),
-		"alt": Rect2(x, ky + kasa_y + tezgah + 11, w, 52),
+		"alt": Rect2(x, ky + kasa_y + tezgah + 11, w, alt_h),
 	}
 	for ad in ["alt", "ust"]:
 		katmanlar[ad].position = Vector2()
@@ -484,11 +494,11 @@ func gorev_kutulari(n):
 	var h = yer.hesap
 	var en = h.size.x - 178
 	if n == 1:
-		return [Rect2(h.position.x, h.position.y, minf(150.0, en), 46)]
+		return [Rect2(h.position.x, h.position.y, minf(150.0, en), h.size.y)]
 	if S.timed:
-		return [Rect2(h.position.x, h.position.y, 42, 46), Rect2(h.position.x + 48, h.position.y, minf(150.0, en - 48), 46)]
+		return [Rect2(h.position.x, h.position.y, 42, h.size.y), Rect2(h.position.x + 48, h.position.y, minf(150.0, en - 48), h.size.y)]
 	var g = (en - 6) / 2.0
-	return [Rect2(h.position.x, h.position.y, g, 46), Rect2(h.position.x + g + 6, h.position.y, g, 46)]
+	return [Rect2(h.position.x, h.position.y, g, h.size.y), Rect2(h.position.x + g + 6, h.position.y, g, h.size.y)]
 
 
 # ---- taşlar ----
@@ -1970,11 +1980,13 @@ func _ciz_hud(ci):
 	var hedef = Dil.t("ui.target", {"n": Dil.para(t)})
 	var ad = Dil.t("ui.level", {"n": Motor.lv(S) + 1})
 	var kalp = 0 if S.get("replay", false) else Motor.LIVES
-	var boy = Cizim.sigan(ad + hedef, Gorunum.boy(14, 16), b.size.x - 16 - kalp * 14, Cizim.baloo) if Gorunum.buyuk else 14
+	var kg = clampf(yer.en * 0.033, 10.0, 14.0)
+	var boy = Gorunum.boy(clampf(yer.en * 0.0355, 11.5, 14.0), clampf(yer.en * 0.037, 12.0, 16.0))
+	boy = Cizim.sigan(ad + hedef, boy, b.size.x - 16 - kalp * (kg + 1), Cizim.baloo)
 	Cizim.yazi(ci, ad, b.position.x, y + 16, boy, Cizim.INK, -1, 0.0, Cizim.baloo)
-	var kx = b.position.x + Cizim.gen(ad, boy, Cizim.baloo) + 10
+	var kx = b.position.x + Cizim.gen(ad, boy, Cizim.baloo) + 4 + kg / 2.0
 	for i in range(kalp):
-		Cizim.resim(ci, "simge/kalp" + str(1 if i < S.lives else 0), kx + i * 14, y + 16, 13)
+		Cizim.resim(ci, "simge/kalp" + str(1 if i < S.lives else 0), kx + i * (kg + 1), y + 16, kg)
 	Cizim.yazi(ci, hedef, b.end.x, y + 16, boy, Cizim.INK, 1, 0.0, Cizim.baloo)
 	Cizim.kutu(ci, b, Color("e4d3ae"), 13, 0)
 	var en = maxf(0.0, kasa.dolu * (b.size.x - 6))
@@ -2034,7 +2046,7 @@ func _ciz_hesap(ci):
 	var r = gorev_kutulari(o.size())
 	var gecti = S.live and Motor.passed(gor) and not Motor.over(S) and not finalde
 	if gecti and not mesgul:
-		var b = Rect2(yer.hesap.position.x, yer.hesap.position.y + 1, 132, 44)
+		var b = Rect2(yer.hesap.position.x, yer.hesap.position.y + 1, 132, yer.hesap.size.y - 2)
 		var n = yenileme_hakki()
 		dugme_ciz(ci, "bitir", b, "" if n > 0 else Dil.t("ui.closeUp"), 18, Cizim.SARI if fmod(Gorunum.saat(sn), 1.2) < 0.6 else Color("fff0a0"))
 		if n > 0:
@@ -2066,7 +2078,7 @@ func _ciz_gorev(ci, r, g, i, iki):
 	elif bitti:
 		renk = Color("7fdc55")
 	Cizim.donustur(ci, m.x, m.y, 0.0, o, o)
-	Cizim.kutu(ci, Rect2(-w / 2.0, -23, w, 46), renk, 14, 3, 3)
+	Cizim.kutu(ci, Rect2(-w / 2.0, -r.size.y / 2.0, w, r.size.y), renk, 14, 3, 3)
 	Cizim.duzelt(ci)
 	var rs = 31.0 if iki else 36.0
 	if g[2] == 0:
@@ -2075,7 +2087,7 @@ func _ciz_gorev(ci, r, g, i, iki):
 	Cizim.donustur(ci, m.x, m.y, 0.0, o, o)
 	var pay = clampf(g[1] / float(g[2]), 0.0, 1.0)
 	if pay > 0.03:
-		Cizim.kutu(ci, Rect2(-w / 2.0 + 5, 14, (w - 10) * pay, 6), Cizim.YESIL, 3, 0)
+		Cizim.kutu(ci, Rect2(-w / 2.0 + 5, r.size.y / 2.0 - 9, (w - 10) * pay, 6), Cizim.YESIL, 3, 0)
 	Cizim.duzelt(ci)
 	var boy = 21 if iki else 25
 	var metin = Dil.para(maxi(0, g[2] - g[1]))
@@ -2405,7 +2417,7 @@ func _ciz_alt_sira(ci):
 	var bos = (a.size.x - 48) / float(l.size() - 1)
 	for i in range(l.size()):
 		var ad = l[i]
-		var r = Rect2(a.position.x + i * bos, a.position.y + 2, 48, 48)
+		var r = Rect2(a.position.x + i * bos, a.get_center().y - 24, 48, 48)
 		if nisan == ad:
 			r.position.y += 5 * dalga(0.4, 0.0)
 		var m = r.get_center()
@@ -2624,8 +2636,12 @@ func _ciz_pencere(ci):
 	var u = Cizim.egri(ZIP, gecen / 0.32)
 	var say = clampf(gecen / 0.16, 0.0, 1.0)
 	ci.draw_rect(Rect2(0, 0, yer.en, yer.boy), Color(0.17, 0.1, 0.18, 0.45 * say))
-	var m = Vector2(yer.en / 2.0, yer.boy / 2.0)
-	var o = lerpf(0.94, 1.0, u)
+	# Kısa ekrana sığmayan pencere bütünüyle küçülür. Prototipte bu pencereler kaydırılıyordu.
+	var sig = minf(1.0, (yer.boy - yer.ust_pay - yer.alt_pay - 7) / (h + tasan))
+	var m = Vector2(yer.en / 2.0, maxf(yer.boy / 2.0, yer.ust_pay + (h / 2.0 + tasan) * sig))
+	m.y = minf(m.y, yer.boy - yer.alt_pay - 7 - h / 2.0 * sig)
+	var ilk = dugmeler.size()
+	var o = lerpf(0.94, 1.0, u) * sig
 	Cizim.taban = Transform2D(0.0, Vector2(o, o), 0.0, Vector2(m.x, m.y + 46 * (1 - u)))
 	Cizim.duzelt(ci)
 	var y = -h / 2.0
@@ -2637,6 +2653,10 @@ func _ciz_pencere(ci):
 		alt = olculer[i][2]
 		_ciz_parca(ci, pencere.parca[i], y, en, m, tasan)
 		y += olculer[i][0]
+	if sig < 1:
+		for i in range(ilk, dugmeler.size()):
+			var r = dugmeler[i][1]
+			dugmeler[i][1] = Rect2(m + (r.position - m) * sig, r.size * sig)
 	Gorunum.kis = 0.0
 	Cizim.taban = Transform2D()
 	Cizim.duzelt(ci)
@@ -2739,19 +2759,24 @@ func _ciz_seviye(ci, x, y, lv):
 # ---- çırak seçimi penceresi ----
 ## Sorunun, kartların ve bütün pencerenin boyu.
 func _taslak_boyu(soru, yazilar, en, w):
-	var sb = Gorunum.boy(16, 19)
-	var ab = Gorunum.boy(14, 16.5)
-	var soru_boyu = maxf(41.6, Cizim.satirlar(soru, sb, en).size() * sb * 1.3)
+	var k6 = Gorunum.kisa(660)
+	var sb = Gorunum.boy(14 if k6 else 16, 19)
+	var ab = Gorunum.boy(14, 16.5) - taslak_kis[2]
+	var soru_boyu = maxf(36.4 if k6 else 41.6, Cizim.satirlar(soru, sb, en).size() * sb * 1.3)
 	var uzun = 0.0
 	for k in yazilar:
 		uzun = maxf(uzun, Cizim.satirlar(k[2], ab, w - 18).size() * ab * 1.2)
-	var kart_boyu = 117 + 4 * Gorunum.boy(0, 1) + uzun + 13
+	var kart_boyu = (94 if k6 else 117) + 4 * Gorunum.boy(0, 1) + uzun + (10 if k6 else 13)
+	if k6:
+		return [soru_boyu, kart_boyu, 13 + 25.2 + soru_boyu + 9 + kart_boyu + 8 + 44 + 13]
 	return [soru_boyu, kart_boyu, 18 + 25.2 + 3 + soru_boyu + 13 + kart_boyu + 12 + 52 + 18]
 
 
 func _ciz_taslak(ci):
 	var g = minf(440.0, yer.en - 20)
-	var en = g - 36
+	var k6 = Gorunum.kisa(660)
+	var ic = 15 if k6 else 18
+	var en = g - ic * 2
 	var x0 = (yer.en - g) / 2.0
 	var y0 = yer.tente + yer.c * 1.3 + 12
 	var w = (en - 16) / 3.0
@@ -2762,15 +2787,19 @@ func _ciz_taslak(ci):
 		var lv = var_olan.lv + 1 if var_olan != null else 1 + Motor.oz(S, "lv_up")
 		var a = Cirak.aciklama(id, lv, sehir())
 		yazilar.append([id, lv, a, var_olan.grow if var_olan != null else 0])
-	var anahtar = [taslak.o, yer.boy]
-	if taslak_kis[0] != anahtar or not Gorunum.buyuk:
-		taslak_kis = [anahtar, 0.0]
+	var anahtar = [taslak.o, yer.boy, Gorunum.buyuk]
+	if taslak_kis[0] != anahtar:
+		taslak_kis = [anahtar, 0.0, 0.0]
 	Gorunum.kis = taslak_kis[1]
 	var olcu = _taslak_boyu(soru, yazilar, en, w)
 	while Gorunum.buyuk and Gorunum.kis < 1.0 and y0 + olcu[2] > yer.boy - yer.alt_pay:
 		Gorunum.kis += 0.25
 		olcu = _taslak_boyu(soru, yazilar, en, w)
 	taslak_kis[1] = Gorunum.kis
+	# En uzun açıklama dar ekranda düğmeleri aşağı iter; o zaman kart yazısı sığana kadar küçülür.
+	while taslak_kis[2] < 3.0 and y0 + olcu[2] > yer.boy - yer.alt_pay:
+		taslak_kis[2] += 0.5
+		olcu = _taslak_boyu(soru, yazilar, en, w)
 	var soru_boyu = olcu[0]
 	var kart_boyu = olcu[1]
 	var h = olcu[2]
@@ -2780,20 +2809,22 @@ func _ciz_taslak(ci):
 	var baslik = Dil.t("ui.drT0" if taslak.pre else "ui.drT")
 	if secilen() > 0 and bende(secilen()) == null:
 		baslik = Dil.t("ui.drYer")
-	Cizim.yazi(ci, baslik, m, y0 + 30.6, 24, Cizim.INK)
-	Cizim.paragraf(ci, soru, m, y0 + 46, Gorunum.boy(16, 19), en, Cizim.INK)
-	var ky = y0 + 46 + soru_boyu + 13
+	Cizim.yazi(ci, baslik, m, y0 + (25.6 if k6 else 30.6), 24, Cizim.INK)
+	var sy = y0 + (38.2 if k6 else 46.0)
+	Cizim.paragraf(ci, soru, m, sy, Gorunum.boy(14 if k6 else 16, 19), en, Cizim.INK)
+	var ky = sy + soru_boyu + (9 if k6 else 13)
+	var kisalma = 23 if k6 else 0
 	for i in range(3):
 		var k = yazilar[i]
 		var sec = taslak.on == i
-		var r = Rect2(x0 + 18 + i * (w + 8), ky - (6 if sec else 0), w, kart_boyu)
+		var r = Rect2(x0 + ic + i * (w + 8), ky - (6 if sec else 0), w, kart_boyu)
 		var x = r.get_center().x
 		var ad = Cirak.ad(k[0], sehir())
 		Cizim.kutu(ci, r, Color("ffe78a") if sec else Cizim.BEYAZ, 15, 3, 4)
-		Cizim.resim(ci, Cirak.resim(k[0], sehir()), x, r.position.y + 42, 62)
-		Cizim.yazi(ci, ad, x, r.position.y + 83.5 + iri, Cizim.sigan(ad, Gorunum.boy(15, 17), w - 10), Cizim.INK)
-		Cizim.etiket(ci, Cirak.rozet(k[0], k[1], k[3]), Motor.KIND[k[0]], x, r.position.y + 104.5 + 3 * iri)
-		Cizim.paragraf(ci, k[2], x, r.position.y + 117 + 4 * iri, Gorunum.boy(14, 16.5), w - 18, Cizim.INK, 1.2)
+		Cizim.resim(ci, Cirak.resim(k[0], sehir()), x, r.position.y + (29 if k6 else 42), 42 if k6 else 62)
+		Cizim.yazi(ci, ad, x, r.position.y + 83.5 - kisalma + iri, Cizim.sigan(ad, Gorunum.boy(15, 17), w - 10), Cizim.INK)
+		Cizim.etiket(ci, Cirak.rozet(k[0], k[1], k[3]), Motor.KIND[k[0]], x, r.position.y + 104.5 - kisalma + 3 * iri)
+		Cizim.paragraf(ci, k[2], x, r.position.y + 117 - kisalma + 4 * iri, Gorunum.boy(14, 16.5) - taslak_kis[2], w - 18, Cizim.INK, 1.2)
 		if k[1] > 1:
 			_ciz_seviye(ci, r.position.x + 6, r.position.y - 10, k[1])
 		dugme_koy("kart:" + str(i), r)
@@ -2805,14 +2836,15 @@ func _ciz_taslak(ci):
 		Cizim.yazi(ci, "?", q.get_center().x, q.get_center().y + ky2, 19, Cizim.BEYAZ)
 		dugme_koy(ad_o, q.grow(8))
 	Gorunum.kis = 0.0
-	var by = ky + kart_boyu + 12
+	var by = ky + kart_boyu + (8 if k6 else 12)
+	var bh = 44 if k6 else 52
 	var bw = (en - 9) / 2.0
-	dugme_ciz(ci, "bos_gec", Rect2(x0 + 18, by, bw, 52), Dil.t("ui.skip"), 16, Cizim.BEYAZ)
-	dugme_ciz(ci, "yenile", Rect2(x0 + 27 + bw, by, bw, 52), Dil.t("ui.re", {"n": taslak.re}), 16, Cizim.BEYAZ, 1.0 if taslak.re > 0 else 0.45)
+	dugme_ciz(ci, "bos_gec", Rect2(x0 + ic, by, bw, bh), Dil.t("ui.skip"), 16, Cizim.BEYAZ)
+	dugme_ciz(ci, "yenile", Rect2(x0 + ic + 9 + bw, by, bw, bh), Dil.t("ui.re", {"n": taslak.re}), 16, Cizim.BEYAZ, 1.0 if taslak.re > 0 else 0.45)
 	if tasima != null:
 		_ciz_eldeki(ci, tasima.id, tasima.p - Vector2(0, yer.c * 0.35), 1.0)
 	else:
-		_ciz_ogret(ci, Rect2(x0 + 18, ky, w, kart_boyu), w + 8)
+		_ciz_ogret(ci, Rect2(x0 + ic, ky, w, kart_boyu), w + 8)
 
 
 func _ciz_eldeki(ci, id, p, saydam):

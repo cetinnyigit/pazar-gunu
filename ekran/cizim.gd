@@ -1,6 +1,6 @@
 class_name Cizim
 extends RefCounted
-## Bütün ekranların ortak çizim araçları: resim, kutu, yazı. Ölçüler prototipteki piksel ölçüleriyle aynıdır (390 birim genişlik).
+## Bütün ekranların ortak çizim araçları: resim, kutu, yazı. Ölçüler prototipteki piksel ölçüleriyle aynıdır.
 ## ci: çizimi yapan CanvasItem. Bu fonksiyonlar yalnız onun _draw anında çağrılır.
 
 static var INK = Color("2b1a2f")

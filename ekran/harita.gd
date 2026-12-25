@@ -576,20 +576,27 @@ func ciz_cubuk(ci):
 	var sag = yer.x + yer.en - 10
 	var y = b.ust_pay
 	var para = Dil.para(sahip.hazine.coins)
-	var g = 6 + 5 + 34 + 6 + Cizim.gen(para, 19) + 35 + 12
+	# Dar ekranda prototipteki gibi altın, artı ve kalpler küçülür; o da yetmezse paranın yazısı.
+	var eksik = maxf(0.0, 98 + Cizim.gen(para, 19) + 8 + 85 + 8 + 104 - (yer.en - 20))
+	var altin_g = maxf(16.0, 34 - eksik * 0.39)
+	var arti_g = maxf(14.0, 25 - eksik * 0.24)
+	var kalp_g = maxf(15.0, 21 - eksik * 0.123)
+	var kalp_en = kalp_g * 3 + 22
+	var boy = Cizim.sigan(para, 19, yer.en - 20 - 104 - 16 - kalp_en - 39 - altin_g - arti_g)
+	var g = 39 + altin_g + arti_g + Cizim.gen(para, boy)
 	var ky = y + (3 if sahip.basili == "dukkan" else 0)
 	Cizim.kutu(ci, Rect2(sol, ky, g, 48), Cizim.KAGIT, 16, 3, 1 if ky > y else 4)
-	Cizim.resim(ci, "simge/altin", sol + 25, ky + 24, 34)
-	Cizim.yazi(ci, para, sol + 51, ky + 24, 19, Cizim.INK, -1)
-	Cizim.kutu(ci, Rect2(sol + g - 40, ky + 11.5, 25, 25), Cizim.YESIL, 8, 2)
-	Cizim.yazi(ci, "+", sol + g - 27.5, ky + 24, 17, Cizim.BEYAZ)
+	Cizim.resim(ci, "simge/altin", sol + 8 + altin_g / 2.0, ky + 24, altin_g)
+	Cizim.yazi(ci, para, sol + 17 + altin_g, ky + 24, boy, Cizim.INK, -1)
+	Cizim.kutu(ci, Rect2(sol + g - 15 - arti_g, ky + 11.5, arti_g, 25), Cizim.YESIL, minf(8.0, arti_g / 2.0), 2)
+	Cizim.yazi(ci, "+", sol + g - 15 - arti_g / 2.0, ky + 24, minf(17.0, arti_g), Cizim.BEYAZ)
 	sahip.dugme_koy("dukkan", Rect2(sol, y, g, 48))
 	var kalp = Cizim.doku("simge/kalp1")
-	var kh = 21.0 * kalp.get_height() / kalp.get_width()
+	var kh = kalp_g * kalp.get_height() / kalp.get_width()
 	var cx = sol + g + 8
-	Cizim.kutu(ci, Rect2(cx, y + 24 - (kh + 16) / 2.0, 85, kh + 16), Cizim.KAGIT, 14, 3, 4)
+	Cizim.kutu(ci, Rect2(cx, y + 24 - (kh + 16) / 2.0, kalp_en, kh + 16), Cizim.KAGIT, 14, 3, 4)
 	for i in range(Motor.LIVES):
-		Cizim.resim(ci, "simge/kalp" + str(1 if i < S.lives else 0), cx + 20.5 + i * 22, y + 24, 21)
+		Cizim.resim(ci, "simge/kalp" + str(1 if i < S.lives else 0), cx + 10 + kalp_g / 2.0 + i * (kalp_g + 1), y + 24, kalp_g)
 	_kare(ci, "menu", Rect2(sag - 48, y, 48, 48), "simge/menu", 27)
 	_kare(ci, "yuz", Rect2(sag - 104, y, 48, 48), "harita/yuz_" + S.char, 42)
 	var rehber = Dil.t("ui.guide")

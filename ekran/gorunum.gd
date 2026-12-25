@@ -13,6 +13,12 @@ static var sakin = false
 static var sakin_secimi = null
 ## Büyük yazı ekrana sığmayan pencerede kısılır: 0 tam büyük, 1 olağan boy.
 static var kis = 0.0
+## Ekranın birim cinsinden boyu; kısa ekran ölçüleri buna bakar.
+static var ekran_boyu = 844.0
+## Ekranda bir birime düşen piksel. 0 ise telefona sorulur.
+static var yogunluk = 0.0
+## Yerleşim bundan dar ya da kısa ekrana sığmaz; öyle ekranda her şey birlikte küçülür.
+const EN_KUCUK = Vector2(320, 568)
 
 
 static func kayit():
@@ -29,6 +35,19 @@ static func oku(d):
 static func sakin_sec(v):
 	sakin = v
 	sakin_secimi = v
+
+
+## Bir birim prototipteki bir piksel, telefonda bir dp'dir: düğmeler her telefonda aynı boyda kalır, yer daralınca tahta küçülür.
+static func ekran_olcegi(piksel):
+	if yogunluk <= 0:
+		# Android'de ekran ölçeği yuvarlanmış gelir (2,75 yerine 2), doğrusu nokta yoğunluğundan bulunur.
+		yogunluk = DisplayServer.screen_get_dpi() / 160.0 if OS.get_name() == "Android" else DisplayServer.screen_get_scale()
+	return maxf(0.1, minf(yogunluk, minf(piksel.x / EN_KUCUK.x, piksel.y / EN_KUCUK.y)))
+
+
+## Prototipteki max-height kuralları.
+static func kisa(sinir):
+	return ekran_boyu <= sinir
 
 
 ## Yazı boyu: büyük yazı açıksa ikincisi.

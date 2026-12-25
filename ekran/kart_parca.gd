@@ -18,6 +18,11 @@ static func simge(tur):
 	return "simge/altin"
 
 
+## Uyarı kutusunda yazıya kalan en.
+static func _uyari_eni(p, en):
+	return en - (20 if Gorunum.kisa(700) else 24) - (6 if p[2] else 0)
+
+
 ## Parçanın yüksekliği, üst ve alt boşluğu.
 static func boy(p, en):
 	match p[0]:
@@ -28,13 +33,17 @@ static func boy(p, en):
 		"metin":
 			return [Cizim.satirlar(p[1], _p(), en).size() * _p() * 1.3, p[2], p[3]]
 		"sinirlar":
-			return [60.7, 10, 10]
+			return [60.7, 6, 6] if Gorunum.kisa(700) else [60.7, 10, 10]
 		"engeller":
 			return [_engel_satir(p[1], en).size() * 40 - 12, 8, 8]
 		"istek":
 			return [36, 0, 0]
 		"uyari":
-			return [Cizim.satirlar(p[1], Gorunum.boy(15, 18), en - (30 if p[2] else 24)).size() * Gorunum.boy(15, 18) * 1.25 + (22 if p[2] else 16), 8, 8]
+			var k = Gorunum.kisa(700)
+			var ic = (6 if k else 8) + (3 if p[2] else 0)
+			var by = Gorunum.boy(14 if k else 15, 18)
+			var pay = 5 if k else 8
+			return [Cizim.satirlar(p[1], by, _uyari_eni(p, en)).size() * by * 1.25 + ic * 2, pay, pay]
 		"urunler":
 			return [48, 0, 2]
 		"yeni":
@@ -102,7 +111,7 @@ static func ciz(ci, p, y, en):
 		"uyari":
 			var h = boy(p, en)[0]
 			Cizim.kutu(ci, Rect2(-en / 2.0, y, en, h), Cizim.BEYAZ if p[2] else Color("22386b"), 13, 3 if p[2] else 0)
-			Cizim.paragraf(ci, p[1], 0, y + (11 if p[2] else 8), Gorunum.boy(15, 18), en - (30 if p[2] else 24), Cizim.INK if p[2] else Cizim.BEYAZ, 1.25)
+			Cizim.paragraf(ci, p[1], 0, y + (6 if Gorunum.kisa(700) else 8) + (3 if p[2] else 0), Gorunum.boy(14 if Gorunum.kisa(700) else 15, 18), _uyari_eni(p, en), Cizim.INK if p[2] else Cizim.BEYAZ, 1.25)
 		"urunler":
 			for i in range(5):
 				Cizim.resim(ci, "urun/" + str(p[1]) + "_" + str(i), (i - 2) * 53, y + 24, 48)

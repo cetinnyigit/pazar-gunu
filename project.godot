@@ -29,8 +29,6 @@ window/size/viewport_width=390
 window/size/viewport_height=844
 window/size/window_width_override=430
 window/size/window_height_override=930
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [importer_defaults]

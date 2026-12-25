@@ -44,11 +44,11 @@ Ekran işlerinde oyunu açıp görüntüyü prototiple karşılaştır, sonra bi
 ## Sıradaki işler
 
 1. ~~Giriş ekranı ve pazarcı seçimi, menü müziği~~ (bitti)
-2. Harita: 11 bölge, 100 level, yıldız kapıları, zabıta, eski leveli tekrar oynama
+2. ~~Harita: 11 bölge, 100 level, yıldız kapıları, zabıta, eski leveli tekrar oynama~~ (bitti)
 3. Dükkân (şimdilik para çekmeden) ve ayarların tamamı, girişteki kayıt kodu
 4. Rehber, çırak örnekleri, kombo defteri
 5. Renk körü modu, büyük yazı, sakin efektler
 6. Android paketi: gerçek telefonda deneme, akıcılık ölçümü, aramadan sonra sesin geri gelmesi
 7. iOS paketi, sonra mağaza içi satın alma ve reklam
 
-Harita gelene kadar bölgeler yıldız istemeden açılır ve biten güç küçük bir pencereden alınır. "Haritaya çık" doğrudan leveli açar, girişe ayarlardaki "Pazarcı değiştir" ile dönülür. Hepsi geçicidir; harita ve dükkân gelince kaldırılır.
+Dükkân gelene kadar biten güç küçük bir pencereden alınır ve kesedeki artı gizlidir. Haritadaki rehber ve defter düğmeleri de kendi ekranları gelene kadar gizlidir. Hepsi geçicidir; o ekranlar gelince açılır.

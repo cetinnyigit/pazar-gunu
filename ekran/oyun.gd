@@ -14,7 +14,7 @@ const TUR_RENK = {"hasilat": "3da32d", "siparis": "7a3fc4", "sure": "f2551f", "k
 var S = null
 ## Ekranda görünen durum: zincir oynarken Motor'un bitmiş hâlinin gerisinden gelir.
 var gor = null
-var hazine = {"coins": 100, "bag": {"kepce": 1, "eldiven": 1, "simit": 1, "karpuz": 1}, "stars": {}, "combos": {}, "games": 0, "open": 0}
+var hazine = {"coins": 100, "bag": {"kepce": 1, "eldiven": 1, "simit": 1, "karpuz": 1}, "stars": {}, "combos": {}, "games": 0, "open": 0, "kit": {}}
 ## Bölge bittiğinde ya da baştan başladığında sıradaki oyun; pencere kapanınca S'nin yerine geçer.
 var sirada = null
 var taslak = null
@@ -23,9 +23,12 @@ var kart = null
 var tutulan = []
 
 # ---- ekranın durumu ----
-## "giris" ya da "level"
+## "giris", "harita" ya da "level"
 var ekran = "giris"
 var giris = null
+var harita = null
+## Eski bir level tekrar oynanırken kenarda bekleyen asıl oyun.
+var bekleyen = null
 var sn = 0.0
 var mesgul = false
 var hizli = false
@@ -87,6 +90,11 @@ func _ready():
 	giris.set_script(load("res://ekran/giris.gd"))
 	giris.sahip = self
 	add_child(giris)
+	harita = Control.new()
+	harita.set_script(load("res://ekran/harita.gd"))
+	harita.sahip = self
+	harita.visible = false
+	add_child(harita)
 	yukle()
 	olc()
 	get_viewport().size_changed.connect(olc)
@@ -95,26 +103,52 @@ func _ready():
 
 # ---- ekran geçişi ----
 func giris_ac():
+	asil_oyun()
+	_ekran_sec("giris")
+	giris.ac()
+
+
+## gelinen: yeni geçilen level; verilirse pazarcı haritada oradan yürür. Yarım kalan çırak seçimi varsa önce o biter.
+func haritaya(gelinen = -1):
+	asil_oyun()
+	if taslak != null and not taslak.pre:
+		gir()
+		return
+	taslak = null
+	_ekran_sec("harita")
+	harita.ac(gelinen)
+
+
+## Bölge sonunda hazırlanan ya da tekrar oynarken bekleyen oyuna döner.
+func asil_oyun():
 	if sirada != null:
 		S = sirada
 		sirada = null
-	ekran = "giris"
+	if S != null and S.get("replay", false):
+		S = bekleyen
+		bekleyen = null
+
+
+func _ekran_sec(ad):
+	ekran = ad
 	kart = null
 	pencere = null
 	basili = ""
-	for ad in katmanlar:
-		katmanlar[ad].visible = false
-	giris.ac()
-	Ses.muzik(true, Motor.CITY[Motor.SEMT[S.semt].city if S != null else 0].id)
+	giris.visible = ad == "giris"
+	if ad != "harita":
+		harita.kapa()
+	for k in katmanlar:
+		katmanlar[k].visible = ad == "level"
+	Ses.muzik(ad != "level", Motor.CITY[Motor.SEMT[S.semt].city if S != null else 0].id)
 
 
-## Harita gelene kadar girişten doğrudan levele geçilir.
-func levele():
-	ekran = "level"
-	giris.visible = false
-	for ad in katmanlar:
-		katmanlar[ad].visible = true
-	Ses.muzik(false)
+## Geçilmiş leveli yeniden oynar. Can gitmez, yalnız yeni yıldız para verir.
+func tekrar_oyna(n):
+	var asil = bekleyen if S.get("replay", false) else S
+	var yeni = Motor.tekrar(asil, n, hazine.kit)
+	bekleyen = asil
+	S = yeni
+	taslak = null
 	gir()
 
 
@@ -127,7 +161,7 @@ func _notification(ne):
 func kaydet():
 	var f = FileAccess.open(KAYIT, FileAccess.WRITE)
 	if f != null:
-		f.store_var({"surum": 2, "S": sirada if sirada != null else S, "hazine": hazine, "taslak": taslak, "ses": Ses.efekt_acik, "soz": Ses.soz_acik, "muzik": Ses.muzik_acik})
+		f.store_var({"surum": 3, "bekleyen": bekleyen, "S": sirada if sirada != null else S, "hazine": hazine, "taslak": taslak, "ses": Ses.efekt_acik, "soz": Ses.soz_acik, "muzik": Ses.muzik_acik})
 		f.close()
 
 
@@ -139,7 +173,7 @@ func yukle():
 		return
 	var d = f.get_var()
 	f.close()
-	if not (d is Dictionary) or not d.get("surum", 0) in [1, 2]:
+	if not (d is Dictionary) or not d.get("surum", 0) in [1, 2, 3]:
 		return
 	S = d["S"]
 	hazine = d["hazine"]
@@ -148,12 +182,17 @@ func yukle():
 	Ses.soz_acik = d["soz"]
 	# Birinci sürümde müzik ayarı ve varılan bölge yoktu.
 	Ses.muzik_acik = d.get("muzik", true)
-	hazine["open"] = maxi(hazine.get("open", 0), S.semt if S != null else 0)
+	# Harita gelmeden önce bölgeler yıldızsız açılıyordu; o kayıtlarda varılan bölge açık kalır.
+	var varilan = S.semt if S != null and (d.surum < 3 or S.day > 0 or S.live) and not S.get("replay", false) else 0
+	hazine["open"] = maxi(hazine.get("open", 0), varilan)
+	if not hazine.has("kit"):
+		hazine["kit"] = {}
+	bekleyen = d.get("bekleyen")
+	asil_oyun()
 
 
 func yeni_bolge(semt, kim, ekip = []):
 	sirada = Motor.create(kim, semt, ekip)
-	hazine.open = maxi(hazine.open, semt)
 	sirada.live = false
 	taslak = null
 	hazine.games += 1
@@ -197,6 +236,8 @@ func olc():
 	katmanlar["tahta"].pivot_offset = Vector2()
 	if ekran == "giris":
 		giris.olc()
+	elif ekran == "harita":
+		harita.olc()
 
 
 # ---- zaman ----
@@ -520,6 +561,8 @@ func gir():
 	if not S.live and S.choose > 0:
 		takim_sec()
 		return
+	if ekran != "level":
+		_ekran_sec("level")
 	pencere = null
 	Efekt.temizle()
 	S.purse = hazine.coins
@@ -553,7 +596,7 @@ func kart_ac():
 		Ses.cal("duduk")
 	else:
 		Ses.cal("tik" if S.timed else "dokun")
-	if S.used == 0:
+	if S.used == 0 and not S.get("replay", false):
 		Ses.soyle(S.char, "start")
 	var sure = 0.0
 	if not S.timed:
@@ -606,14 +649,15 @@ func bilgi_yazisi():
 
 # ---- dokunma ----
 func _input(e):
-	if ekran == "giris":
+	if ekran != "level":
+		var acik = giris if ekran == "giris" else harita
 		if e is InputEventScreenTouch and e.index == 0:
 			if e.pressed:
-				giris.dokun(e.position)
+				acik.dokun(e.position)
 			else:
-				giris.birak(e.position)
+				acik.birak(e.position)
 		elif e is InputEventScreenDrag and e.index == 0:
-			giris.surukle(e.position)
+			acik.surukle(e.position)
 		return
 	if e is InputEventScreenTouch and e.index == 0:
 		if e.pressed:
@@ -1365,7 +1409,10 @@ func kazandi():
 	var k = Motor.stars(S)
 	var eski = hazine.stars.get(n, 0)
 	var son = S.day == Motor.SEMT[S.semt].len - 1
-	var odul = 15 * maxi(0, k - eski) + 10 + (10 if S.rule != "" else 0) + (100 if son else 0)
+	var tekrar = S.get("replay", false)
+	var odul = 15 * maxi(0, k - eski)
+	if not tekrar:
+		odul += 10 + (10 if S.rule != "" else 0) + (100 if son else 0)
 	hazine.stars[n] = maxi(eski, k)
 	hazine.coins += odul
 	S.live = false
@@ -1379,7 +1426,15 @@ func kazandi():
 	mesgul = false
 	var parca = []
 	var kim = S.char
-	if son:
+	if tekrar:
+		parca = [["baslik", Dil.t("ui.level", {"n": n + 1})], ["yildiz", k]]
+		if k > eski:
+			parca.append(["yazi_altin", Dil.t("ui.newStars", {"n": k - eski, "g": ""}).strip_edges(), odul, "+"])
+		else:
+			parca.append(["yazi", Dil.t("ui.noStars")])
+		parca.append(["sira", ["tekrar", Dil.t("ui.again"), 0], ["harita", Dil.t("ui.map"), 1]])
+		pencere_ac(parca)
+	elif son:
 		var semt = S.semt
 		var ad = Dil.t("semt")[semt]
 		var bitti = semt == Motor.SEMT.size() - 1
@@ -1393,8 +1448,9 @@ func kazandi():
 		if not bitti:
 			parca.append(["yazi", "<b>" + Dil.t("ui.teamStays" if Motor.same(semt + 1) else "ui.teamPick", {"n": Motor.CARRY}) + "</b>"])
 		parca.append(["altin", odul])
-		parca.append(["dugme", "devam", Dil.t("ui.cont"), -1])
+		parca.append(["dugme", "harita", Dil.t("ui.toMap"), -1])
 		pencere_ac(parca)
+		hazine.kit[semt] = {"char": kim, "slots": Motor.copy(S.slots)}
 		yeni_bolge(mini(Motor.SEMT.size() - 1, semt + 1), kim, S.slots)
 	else:
 		taslak = {"pre": false, "o": Motor.offer(S), "on": -1, "re": mini(3, artan)}
@@ -1422,13 +1478,17 @@ func kaybetti():
 	pencere_ac([
 		["kisi", S.char, "sad"], ["baslik", Dil.t("ui.outT" if S.timed else "ui.out")], ["yazi", y],
 		["dugme", "ek", Dil.t("ui.plusSecs" if S.timed else "ui.plusMoves", {"n": Motor.MORE.secs if S.timed else Motor.MORE.moves}), Motor.MORE.price],
-		["yazi", Dil.t("ui.moreP", {"n": Dil.para(hazine.coins)}) + "<br>" + Dil.t("ui.leaveL", {"n": S.lives}), 14],
+		["yazi", Dil.t("ui.moreP", {"n": Dil.para(hazine.coins)}) + "<br>" + (Dil.t("ui.leaveR") if S.get("replay", false) else Dil.t("ui.leaveL", {"n": S.lives})), 14],
 		["sira", ["birak", Dil.t("ui.leave"), 0]],
 	])
 
 
 ## Bir can yakar. Can kaldıysa aynı level aynı çıraklarla yeniden başlar, kalmadıysa bölge baştan.
 func can_yak():
+	if S.get("replay", false):
+		yuz("sad")
+		pencere_ac([["kisi", S.char, "sad"], ["baslik", Dil.t("ui.noStar")], ["yazi", Dil.t("ui.noStarP")], ["sira", ["harita", Dil.t("ui.map"), 0], ["tekrar", Dil.t("ui.retry"), 1]]])
+		return
 	S.lives -= 1
 	Ses.cal("kaybetti")
 	Ses.soyle(S.char, "yandi")
@@ -1439,7 +1499,7 @@ func can_yak():
 		var en_iyi = S.best
 		yeni_bolge(semt, kim, bas_ekip)
 		kaydet()
-		pencere_ac([["kisi", kim, "sad"], ["baslik", Dil.t("ui.lost0")], ["yazi", Dil.t("ui.lost0P", {"s": Dil.t("semt")[semt]})], ["yazi", Dil.t("ui.best", {"n": Dil.para(en_iyi)})], ["dugme", "devam", Dil.t("ui.retry"), -1]])
+		pencere_ac([["kisi", kim, "sad"], ["baslik", Dil.t("ui.lost0")], ["yazi", Dil.t("ui.lost0P", {"s": Dil.t("semt")[semt]})], ["yazi", Dil.t("ui.best", {"n": Dil.para(en_iyi)})], ["sira", ["harita", Dil.t("ui.map"), 0], ["devam", Dil.t("ui.retry"), 1]]])
 		return
 	hazine.games += 1
 	Motor.retry(S)
@@ -1450,13 +1510,14 @@ func can_yak():
 	var y = Dil.t("ui.lost1P", {"n": Motor.lv(S) + 1})
 	if S.lives == 1:
 		y += "<br>" + Dil.t("ui.last")
-	pencere_ac([["kisi", kim, "sad"], ["baslik", Dil.t("ui.lost1")], ["kalpler", S.lives], ["yazi", y], ["dugme", "devam", Dil.t("ui.retry"), -1]])
+	pencere_ac([["kisi", kim, "sad"], ["baslik", Dil.t("ui.lost1")], ["kalpler", S.lives], ["yazi", y], ["sira", ["harita", Dil.t("ui.map"), 0], ["devam", Dil.t("ui.retry"), 1]]])
 
 
 ## Yeni yolculuk: eski ekipten 3 çırak seçilir.
 func takim_sec():
 	tutulan = []
-	boya()
+	if ekran == "level":
+		boya()
 	pencere_ac([["baslik", Dil.t("ui.teamT")], ["yazi", Dil.t("ui.teamP", {"c": Dil.t("city." + Motor.CITY[sehir()].id), "n": S.choose})], ["takim"], ["dugme", "yola", Dil.t("ui.teamGo", {"n": 0, "t": S.choose}), -1]])
 
 
@@ -1474,15 +1535,18 @@ func takim_bas(i):
 
 
 func ayarlar():
-	pencere_ac([
+	var l = [
 		["baslik", Dil.t("ui.settings")],
 		["dugme", "ses", Dil.t("ui.sound") + ": " + Dil.t("ui.on" if Ses.efekt_acik else "ui.off"), -2],
 		["dugme", "muzik", Dil.t("ui.music") + ": " + Dil.t("ui.on" if Ses.muzik_acik else "ui.off"), -2],
 		["dugme", "soz", Dil.t("ui.voice") + ": " + Dil.t("ui.on" if Ses.soz_acik else "ui.off"), -2],
-		["dugme", "bastan", Dil.t("ui.again1"), -2],
-		["dugme", "girise", Dil.t("ui.changeChar"), -2],
-		["sira", ["kapat", Dil.t("ui.close"), 1]],
-	])
+	]
+	if ekran == "level":
+		l.append(["dugme", "bastan", Dil.t("ui.again1"), -2])
+		l.append(["sira", ["harita", Dil.t("ui.map"), 0], ["kapat", Dil.t("ui.close"), 1]])
+	else:
+		l.append(["sira", ["kapat", Dil.t("ui.close"), 1]])
+	pencere_ac(l)
 
 
 # ---- çırak seçimi ----
@@ -1576,7 +1640,10 @@ func sonraki(pre):
 	else:
 		S.day += 1
 	S.live = false
-	gir()
+	if pre:
+		gir()
+	else:
+		haritaya(Motor.lv(S) - 1)
 
 
 # ---- düğmeler ----
@@ -1648,10 +1715,14 @@ func bas(ad):
 			Ses.muzik_acik = not Ses.muzik_acik
 			kaydet()
 			ayarlar()
-		"girise":
-			kaydet()
-			giris_ac()
+		"harita":
+			haritaya()
+		"tekrar":
+			tekrar_oyna(Motor.lv(S))
 		"bastan":
+			if S.get("replay", false):
+				tekrar_oyna(Motor.lv(S))
+				return
 			pencere_ac([["baslik", Dil.t("ui.sure1")], ["yazi", Dil.t("ui.sure1P", {"n": S.lives - 1}) if S.lives > 1 else Dil.t("ui.sure1L")], ["sira", ["kapat", Dil.t("ui.cancel"), 0], ["birak", Dil.t("ui.start"), 1]]])
 		"birak":
 			pencere = null
@@ -1737,7 +1808,7 @@ func _ciz_hud(ci):
 	var ad = Dil.t("ui.level", {"n": Motor.lv(S) + 1})
 	Cizim.yazi(ci, ad, b.position.x, y + 16, 14, Cizim.INK, -1, 0.0, Cizim.baloo)
 	var kx = b.position.x + Cizim.gen(ad, 14, Cizim.baloo) + 10
-	for i in range(Motor.LIVES):
+	for i in range(0 if S.get("replay", false) else Motor.LIVES):
 		Cizim.resim(ci, "simge/kalp" + str(1 if i < S.lives else 0), kx + i * 14, y + 16, 13)
 	Cizim.yazi(ci, hedef, b.end.x, y + 16, 14, Cizim.INK, 1, 0.0, Cizim.baloo)
 	Cizim.kutu(ci, b, Color("e4d3ae"), 13, 0)
@@ -2300,7 +2371,7 @@ func _parca_boyu(p, en):
 				if q != null:
 					n += 1
 			return [int(ceil(n / 3.0)) * 111 - 9, 10, 14]
-	return [0, 0, 0]
+	return KartParca.boy(p, en)
 
 
 func _ciz_pencere(ci):
@@ -2338,7 +2409,7 @@ func _ciz_pencere(ci):
 func _ciz_parca(ci, p, y, en, m, tasan):
 	match p[0]:
 		"kisi":
-			Cizim.resim(ci, "kisi/" + p[1] + "_" + p[2], 0, y + 89.6 - 81.8, 140)
+			Cizim.resim(ci, "kisi/" + p[1] + ("_" + p[2] if p[2] != "" else ""), 0, y + 89.6 - 81.8, 140)
 		"baslik", "mor":
 			Cizim.yazi(ci, p[1], 0, y + 12.6, Cizim.sigan(p[1], 24 if p[0] == "baslik" else 19, en), Cizim.INK if p[0] == "baslik" else Cizim.MOR)
 		"yildiz":
@@ -2359,7 +2430,7 @@ func _ciz_parca(ci, p, y, en, m, tasan):
 			Cizim.resim(ci, "simge/altin", -g / 2.0 + 13, y + 13, 26)
 			Cizim.yazi(ci, f, -g / 2.0 + 30, y + 13, 19, Cizim.INK, -1)
 		"dugme":
-			var w = en if p[3] != -1 else maxf(135.0, Cizim.gen(p[2], 19) + 42)
+			var w = en if p[3] != -1 else Cizim.gen(p[2], 19) + 42
 			var soluk = 0.5 if p[1] == "yola" and tutulan.size() < S.choose or p[1] == "ek" and hazine.coins < Motor.MORE.price else 1.0
 			_pencere_dugmesi(ci, p[1], Rect2(-w / 2.0, y, w, 52), p[2], 19 if p[3] != -2 else 16, Cizim.SARI if p[3] != -2 else Cizim.BEYAZ, m, soluk, p[3])
 		"sira":
@@ -2403,6 +2474,8 @@ func _ciz_parca(ci, p, y, en, m, tasan):
 				if q.lv > 1:
 					_ciz_seviye(ci, r.position.x + 6, r.position.y - 10, q.lv)
 				dugme_koy("takim:" + str(i), Rect2(r.position + m, r.size))
+		_:
+			KartParca.ciz(ci, p, y, en)
 
 
 func _pencere_dugmesi(ci, ad, r, metin, boy, renk, m, soluk = 1.0, altin = -1):

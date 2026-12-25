@@ -1061,6 +1061,100 @@ static func pazarci_acik(kim, semt):
 	return CHARS[kim].city <= SEMT[semt].city
 
 
+# ---- harita ----
+static func semt_of(n):
+	return mini(SEMT.size() - 1, n / 9)
+
+
+static func yildizlar(stars):
+	var o = 0
+	for n in stars:
+		o += stars[n]
+	return o
+
+
+## Sıradaki bölgenin kapısı kapalı mı?
+static func kapida(s, acik):
+	return s.semt > acik
+
+
+## "simdi", "gecti" ya da "kilitli". Önceki bölgeler, son leveli geçildiyse açıktır.
+static func level_hali(s, stars, n):
+	var i = semt_of(n)
+	if n == lv(s):
+		return "simdi"
+	if i == s.semt:
+		return "gecti" if n < lv(s) else "kilitli"
+	return "gecti" if stars.get(i * 9 + SEMT[i].len - 1, 0) > 0 else "kilitli"
+
+
+## Yıldızı en az olan geçilmiş level; hepsi 3 yıldızsa -1.
+static func en_zayif(s, stars):
+	var b = -1
+	for n in range(Leveller.LV.size()):
+		var k = stars.get(n, 0)
+		if k < 3 and level_hali(s, stars, n) == "gecti" and (b < 0 or k < stars.get(b, 0)):
+			b = n
+	return b
+
+
+## Level kartında yazanlar. Oynanan bölgede sipariş ve zabıta kuralı bellidir, ötekilerde ürün gizlidir.
+static func level_bilgi(s, n):
+	var i = semt_of(n)
+	var d = n - i * 9
+	var L = Leveller.LV[n]
+	var burada = i == s.semt
+	var r = null
+	if is_boss(d):
+		r = s.rules[boss_no(d)] if burada else {"id": SEMT[i].rules[boss_no(d)], "veg": -1}
+	var tur = L.get("g", "hasilat")
+	var ek = oz(s, "moves")
+	var sureli = tur == "sure"
+	var engel = []
+	var say = {"kasa": 0, "camur": 0}
+	for t in L.get("o", []):
+		var a = t.split(":")
+		if not engel.has(a[0]):
+			engel.append(a[0])
+		var q = "kasa" if a[0] == "kilitli" else a[0]
+		if say.has(q):
+			say[q] += int(a[2])
+	return {
+		"semt": i, "tur": tur, "hedef": L.t, "sureli": sureli, "engel": engel, "zabita": r,
+		"hamle": L.n + 4 * ek if sureli else L.m + ek - (1 if r != null and r.id == "erken" else 0),
+		"adet": say.kasa if tur == "kasa" else (say.camur if tur == "temizlik" else L.get("n", 0)),
+		"istek": s.wants[d].slice(0, 2 if L.get("two", 0) else 1) if burada and tur == "siparis" else [],
+	}
+
+
+## Geçilmiş bir leveli yeniden oynamak için ayrı bir oyun kurar; süren oyun değişmez. ekipler: bölgeyi bitiren ekipler.
+static func tekrar(s, n, ekipler):
+	var i = semt_of(n)
+	var kim = s.char
+	var ekip = s.slots
+	if i != s.semt:
+		if ekipler.has(i):
+			kim = ekipler[i].char
+			ekip = ekipler[i].slots
+		else:
+			ekip = []
+			for id in offer({"semt": i, "slots": []}):
+				ekip.append({"id": id, "lv": 1, "grow": 0})
+			ekip.append_array([null, null, null])
+	var r = create(kim, i)
+	r.day = n - i * 9
+	r.picks = 0
+	r["replay"] = true
+	r.slots = copy(ekip)
+	if i == s.semt:
+		r.rules = copy(s.rules)
+		r.wants = copy(s.wants)
+		r.stars = copy(s.stars)
+	start_day(r)
+	r.live = true
+	return r
+
+
 ## team: bölgeye girerken eldeki ekip. choose > 0 ise yeni yolculukta eski ekipten (from) o kadar çırak seçilecek.
 static func create(chr, semt = 0, team = []):
 	var rules = []

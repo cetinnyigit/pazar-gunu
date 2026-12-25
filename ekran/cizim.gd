@@ -78,6 +78,13 @@ static func resim(ci, ad, x, y, gen, olcek = 1.0, aci = 0.0, saydam = 1.0, ton =
 	duzelt(ci)
 
 
+## Resmi, önceden kurulmuş dönüşümün içinde çizer.
+static func resim_yerel(ci, ad, x, y, gen):
+	var d = doku(ad)
+	var yuk = gen * d.get_height() / float(d.get_width())
+	ci.draw_texture_rect(d, Rect2(x - gen / 2.0, y - yuk / 2.0, gen, yuk), false)
+
+
 # ---- kutu ----
 static func _stil(renk, yaricap, kenar, kenar_renk, alt_yari):
 	var ad = renk.to_html() + "/" + str(yaricap) + "/" + str(kenar) + "/" + kenar_renk.to_html() + "/" + str(alt_yari)
@@ -138,6 +145,11 @@ static func gen(metin, boy, font = null):
 	return f.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(boy))).x
 
 
+## Kelime genişliği. Godot genişliği yukarı yuvarlar; satırda birikmesin diye 8 kat büyük ölçülüp bölünür.
+static func kelime_gen(metin, boy, font):
+	return gen(metin, int(round(boy)) * 8, font) / 8.0
+
+
 ## Sığana kadar küçültür, bulduğu boyu verir.
 static func sigan(metin, boy, en, font = null):
 	var b = boy
@@ -167,7 +179,7 @@ static func yazi(ci, metin, x, y, boy, renk, hiza = 0, kontur = 0.0, font = null
 
 ## <b> ve <br> içeren metni satırlara böler. Her satır: {"gen": genişlik, "s": [[kelime, kalın mı, genişlik], ...]}
 static func satirlar(metin, boy, en):
-	var bos = gen(" ", boy, ince)
+	var bos = kelime_gen(" ", boy, ince)
 	var out = []
 	var kalin = false
 	for parca in metin.replace("<br>", "\n").split("\n"):
@@ -179,7 +191,7 @@ static func satirlar(metin, boy, en):
 			if ac:
 				kalin = true
 			if k != "":
-				var g = gen(k, boy, baloo if kalin else ince)
+				var g = kelime_gen(k, boy, baloo if kalin else ince)
 				if satir.s.size() > 0 and satir.gen + bos + g > en:
 					out.append(satir)
 					satir = {"gen": 0.0, "s": []}
@@ -193,7 +205,7 @@ static func satirlar(metin, boy, en):
 
 ## Ortalı, satırlara bölünen yazı. Kapladığı yüksekliği verir.
 static func paragraf(ci, metin, x, y, boy, en, renk, satir_boyu = 1.3, hiza = 0):
-	var bos = gen(" ", boy, ince)
+	var bos = kelime_gen(" ", boy, ince)
 	var h = boy * satir_boyu
 	var l = satirlar(metin, boy, en)
 	for i in range(l.size()):

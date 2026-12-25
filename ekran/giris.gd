@@ -196,7 +196,10 @@ func _basla():
 			return
 		_degistir()
 		return
-	sahip.levele()
+	if S != null and S.live and sahip.taslak == null:
+		sahip.gir()
+	else:
+		sahip.haritaya()
 
 
 ## Bölge yeni pazarcıyla, bölgeye girerken eldeki ekiple baştan başlar.
@@ -204,7 +207,7 @@ func _degistir():
 	var S = sahip.S
 	sahip.yeni_bolge(S.semt, secim, S["from"] if S.choose > 0 else S.start)
 	sahip.kaydet()
-	sahip.levele()
+	sahip.haritaya()
 
 
 # ---- sahne ----

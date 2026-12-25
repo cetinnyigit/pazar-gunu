@@ -1,0 +1,27 @@
+# Kararlar
+
+Kodu okuyunca nedeni anlaşılmayan, geri dönüşü pahalı ya da prototipten ayrılan kararlar. En yenisi üstte. Eski karar silinmez, "yerine geçti" diye işaretlenir. Genel kurallar `CLAUDE.md` içindedir, burada yinelenmez.
+
+Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **Prototip**.
+
+## 2026-12-25: Bir birim bir dp'dir, tuval 390'a sabit değil
+**Neden:** `expand` kısa ekranda her şeyi birlikte küçültüyordu: 320x568'de 48'lik düğme 32 oluyordu. Prototipte düğme aynı kalır, tahta küçülür.
+**Sonuç:** Ölçeği `Gorunum.ekran_olcegi` verir (Android'de `screen_get_dpi() / 160`; `screen_get_scale` orada yuvarlanır). `project.godot` içinde `stretch` ayarı yoktur, geri konmaz. Kısa ekran ölçüleri `Gorunum.kisa(660)` ve `kisa(700)`, prototipin `max-height` kurallarıdır.
+**Prototip:** Ekrana sığmayan pencereyi kaydırıyor, uzun rehber sayfasında düğmeler aşağıda kalıyordu. Oyunda pencere sığana kadar bütünüyle küçülür. 320x568 dp altındaki ekranda her şey birlikte küçülür.
+
+## 2026-12-25: MCP, GUT ve GdUnit4 kurulmayacak (onaylandı)
+**Neden:** Oyun tek sahnede `_draw` ile çizilir; MCP'lerin düğüm ve sahne araçları burada az iş görür. Var olan sınavlar bağımlılıksız koşar.
+**Sonuç:** Ortak komutlar `.claude/betik/` altındadır. Kalıcı ekran sınavı yazılmaya karar verilirse bu karar yeniden açılır; ilk aday GUT.
+
+## 2026-12-25: Godot sürümü 4.7.2 Standard
+**Neden:** Proje 4.7 ile yapıldı; 4.8 proje dosyalarını yükseltebilir.
+**Sonuç:** İki geliştirici de 4.7.2 kullanır. `.claude/betik/godot.mjs` 4.7 dışındaki sürümü çalıştırmaz. Yükseltme ayrı bir iş ve ayrı bir karardır.
+
+## 2026-12-25: İnceleyen agent'lar yazamaz
+**Neden:** Kendi önerisini uygulayan inceleme bağımsız değildir.
+**Sonuç:** Yalnız `godot-engineer` ve `game-feel` dosya değiştirir. Ötekilerde Write ve Edit yoktur; Bash'i olanlar `.claude/betik/salt-okunur.mjs` ile sınırlıdır.
+
+## Koddan aktarılan eski kararlar
+- **Sakin modda taşlar kayar.** Prototip: birden atlıyordu, hamlenin ne yaptığı izlenmiyordu (`ekran/gorunum.gd`).
+- **Kayıt kodu taşınmadı.** Prototip: tarayıcı kaydı için vardı. Telefonda kayıt kendiliğindendir, bozulursa yedekten açılır (`veri/kayit.gd`).
+- **Hamle oynanırken kayıt yazılmaz.** Prototiple aynıdır: eldeki son kayıt hamleden önceki tezgâhtır (`ekran/oyun.gd` `_notification`).

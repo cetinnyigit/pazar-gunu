@@ -20,7 +20,7 @@ Klasör düzeni ve kısayollar için `BENIOKU.md` dosyasını oku.
 - Kurallar (`kural/`) ekranı bilmez. Ekran kuralı kendi hesaplamaz, `Motor` fonksiyonlarını çağırır.
 - `ekran/oyun.gd` büyüktür. Yeni ekran oraya eklenmez, kendi dosyasını alır: `giris.gd`, `harita.gd`, `dukkan.gd`, `ayarlar.gd`, `rehber.gd`, `defter.gd`.
 - Yeni bir yazı ya da hareket eklerken `ekran/gorunum.gd` dosyasına uy: yazı boyunu `Gorunum.boy(olağan, büyük)` ile ver, yinelenen hareketi `Gorunum.sakin` açıkken durdur.
-- Çizimde `Cizim` araçlarını kullan (kutu, yazı, düğme, resim). Ölçüler 390 birim genişliğe göredir.
+- Çizimde `Cizim` araçlarını kullan (kutu, yazı, düğme, resim). Bir birim prototipteki bir piksel, telefonda bir dp'dir; genişlik telefona göre değişir (`Gorunum.ekran_olcegi`).
 - Resim ve efektler elle yapılmaz, `arac/aktar.mjs` ile prototipten aktarılır.
 - Kayıt `veri/kayit.gd` üzerinden yazılır ve okunur, dosyaya doğrudan yazılmaz. Biçimini değiştirirsen oradaki `SURUM` sayısını artır ve eski kaydı okumaya devam et.
 - Büyük bir işe başlamadan önce kısa bir plan göster. Bir seferde bir ekran bitir.
@@ -55,3 +55,11 @@ Ekran işlerinde oyunu açıp görüntüyü prototiple karşılaştır, sonra bi
 7. iOS paketi, bulut kaydı (Play Games ve iCloud), sonra mağaza içi satın alma ve reklam, gizlilik politikası bağlantısı
 
 Altın paketleri gerçek satın alma bağlanana kadar gösterilmez; fiyatı mağaza verir, koda yazılmaz. Oyun parası herkeste altındır, dil düğmesi ikinci dille birlikte gelir.
+
+## Oturum başı ve yardımcılar
+
+- İşe başlarken `HANDOFF.md` (şu anki durum, kim hangi dosyada), prototipten ayrılırken `DECISIONS.md` okunur. İş bırakılırken ikisi güncellenir.
+- "Her işin sonunda" listesindeki sınavları `node .claude/betik/godot.mjs hepsi` tek seferde koşar, Godot'yu kendisi bulur. Çıkış kodu 3 "Godot yok" demektir, geçti sayılmaz. Godot'suz denetim: `.claude/betik/esitlik.mjs` ve `denetim.mjs`.
+- Skill'ler `.claude/skills/`, agent'lar `.claude/agents/` altındadır ve depoyla paylaşılır. Kişisel ayar `.claude/settings.local.json` içine yazılır.
+- Agent varsayılan değildir. Bağlamı zaten elinde olan ya da birkaç dosyada biten işi kendin yap. İş bir agent'ın tanımına açıkça uyuyorsa ona ver; bir işte en çok iki agent, yazanlardan (`godot-engineer`, `game-feel`) aynı anda yalnız biri.
+- Agent'ın bulgusu iddiadır: kullanıcıya aktarmadan önce kaynağından doğrula.

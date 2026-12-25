@@ -1,19 +1,45 @@
 # iPhone'a kurmak
 
-Ücretsiz Apple hesabıyla oyunu kendi iPhone'una kurma adımları. **Bu adımlar henüz bir Mac'te ve gerçek iPhone'da denenmedi**; Godot 4.7.2 kaynağına ve Apple belgelerine göre yazıldı. İlk deneyen kişi yanlışı burada düzeltsin.
+Ücretsiz Apple hesabıyla oyunu kendi iPhone'una kurma adımları. İki yol var: **Mac olmadan** (GitHub Actions ve Sideloadly) ya da **Mac ile** (Xcode).
+
+**İki yol da henüz gerçek iPhone'da denenmedi.** Godot 4.7.2 kaynağına, Apple ve Sideloadly belgelerine göre yazıldı. İlk deneyen kişi yanlışı burada düzeltsin.
+
+## Mac olmadan: GitHub Actions ve Sideloadly
+GitHub'ın Mac'i oyunu imzasız derler, Windows'taki Sideloadly senin Apple hesabınla imzalayıp telefona kurar.
+
+### Bir kez
+1. Windows'a [Sideloadly](https://sideloadly.io/) kur. iTunes ve iCloud'un **Apple'ın sitesindeki** sürümlerini ister; Microsoft Store'dan kurulu olanlar varsa önce onları kaldır.
+2. iPhone'u kabloyla bağla, telefonda **Bu bilgisayara güven** de.
+
+### Her sürümde
+1. GitHub'da **Actions > iOS deneme IPA'sı > Run workflow**, dalı ve kişiyi seç (`BENIOKU.md` "GitHub'da derlemek").
+2. Bitince **Artifacts** bölümünden `pazar-gunu-0.1.0-ege-unsigned.ipa` dosyasını indir. Dosya olduğu gibi iner; `.zip` olarak inerse içinden `.ipa` dosyasını çıkar.
+3. Sideloadly'de iPhone'unu seç, IPA'yı pencereye sürükle, Apple hesabını yaz, **Start** de.
+4. iOS 16 ve üstünde **Ayarlar > Gizlilik ve Güvenlik > Geliştirici Modu**'nu aç, telefon yeniden başlar.
+5. "Untrusted Developer" uyarısı çıkarsa **Ayarlar > Genel > VPN ve Cihaz Yönetimi** içinde hesabına dokun, **Güven** de.
+6. "Telefonda bakılacaklar" listesini dene.
+
+### Bilinmesi gerekenler
+- **7 günde bir yenilenir.** Uygulamayı silmeden, aynı Apple hesabıyla üstüne kur; kaydın böyle korunması beklenir, denenmedi.
+- **Kimlik değişir.** Sideloadly ücretsiz hesapta `com.pazargunu.oyun.ege` yerine kendi ürettiği benzersiz bir kimlik kullanır. Mac'te Xcode ile kurulan sürüm bu yüzden ayrı bir uygulama sayılır, kaydı taşınmaz.
+- **Apple parolası:** Sideloadly Apple'ın değil, kapalı kaynaklı bir üçüncü taraf programıdır ve parolanı ister. Kendi sitesinde yalnız Apple'a gönderildiğini söyler; bunu doğrulamadık. Asıl hesabın yerine deneme için ayrı bir Apple hesabı açmanı öneririz.
+- Sideloadly "herhangi bir IPA" der, imzasız olanı açıkça anmaz. IPA'nın buna uygunluğunu `ios.mjs` denetler: tek mimari (arm64), gerçek iPhone hedefi, şifresiz, eklentisiz, imza kaydına yer var. Asıl kanıt ilk kurulumdur.
 
 ## Ne nerede yapılır
 
 | İş | Windows | Mac |
 |---|---|---|
 | Xcode projesini üretmek ve denetlemek (`ios.mjs`) | Evet | Evet |
-| Derlemek, imzalamak, telefona kurmak | Hayır | Evet, Xcode ile |
+| İmzasız IPA almak (`ios.mjs derle`) | Hayır, GitHub Actions'ta | Evet |
+| İmzalamak, telefona kurmak | Evet, Sideloadly ile | Evet, Xcode ile |
 
 ## Ücretsiz hesabın sınırları
-Xcode bu hesabı "Personal Team" diye gösterir.
+İki yolda da geçerlidir. Xcode bu hesabı "Personal Team" diye gösterir.
 - Kurulan uygulama **7 gün** çalışır, sonra yeniden kurulur. Üstüne kurunca kayıt silinmez; uygulamayı silersen kayıt da gider.
 - En çok 3 cihaz, cihaz başına 3 uygulama, 10 App ID. App ID ve cihaz kayıtları da 7 günde düşer.
 - TestFlight, App Store ve uygulama içi satın alma yoktur. Onlar için Apple Developer Program gerekir (yılda 99 USD).
+
+# Mac ile
 
 ## 1. Mac'i hazırla (bir kez)
 1. App Store'dan **Xcode**'u kur, bir kez aç, iOS bileşenini indirmesine izin ver.
@@ -45,7 +71,7 @@ Team ID'yi bulmak için (çıktıdaki `OU` değeri):
 Sonra:
 
     node .claude/betik/ios.mjs cihaz     imzalı uygulama; telefona kurma komutunu da yazar
-    node .claude/betik/ios.mjs derle     imzasız; yalnız derlenip derlenmediğini gösterir
+    node .claude/betik/ios.mjs derle     imzasız IPA; Sideloadly ile kurulur
 
 ## Sorun çıkarsa
 - **Bundle identifier kullanılamıyor:** Ad Apple'da başka bir hesaptadır. `export_presets.cfg` içindeki adı değiştirmeden önce ikiniz konuşun. Üç ad da Apple tarafında doğrulanana kadar geçicidir.
@@ -62,7 +88,7 @@ Sonra:
 6. Açılışta düz mavi zemin görünmeli, Godot simgesi çıkmamalı.
 7. Zincir gösterisi ve harita kaydırma akıcı mı, telefon ısınıyor mu?
 
-## Mac yoksa
+## Bulutta derlemenin maliyeti
 Fiyatlar 26 Aralık 2026'da resmi sayfalardan okundu. GitHub için imzasız derleme işi hazırdır (`.github/workflows/ios-build.yml`), **henüz hiç çalıştırılmadı**; nasıl başlatılacağı `BENIOKU.md` "GitHub'da derlemek" bölümündedir. Codemagic kurulmadı.
 
 | | GitHub Actions | Codemagic |
@@ -72,11 +98,10 @@ Fiyatlar 26 Aralık 2026'da resmi sayfalardan okundu. GitHub için imzasız derl
 | İmzasız derleme | Apple hesabı istemez | Apple hesabı istemez |
 | İmzalı derleme | Sertifika (.p12), parolası ve provisioning profile gizli değişken olarak verilir | Apple Developer Program üyeliği ister; App Store Connect anahtarı önerilir |
 
-- İmzasız derleme yalnız "derleniyor mu" sorusunu yanıtlar, iPhone'a kurulmaz.
-- Ücretsiz hesabın imzası Xcode'da oturum açılarak alınır ve 7 gün sürer, bulutta kullanışlı değildir. Bulutta derleyip telefona kurmanın düzgün yolu Apple Developer Program ve TestFlight'tır.
-- Ücretsiz hesapla en kısa yol bir Mac ödünç almaktır.
+- İmzasız IPA olduğu gibi kurulmaz, Sideloadly gibi bir araçla yeniden imzalanır.
+- Ücretsiz hesabın imzası Xcode'da oturum açılarak alınır ve 7 gün sürer, bulutta kullanışlı değildir. Başkalarına dağıtmanın düzgün yolu Apple Developer Program ve TestFlight'tır.
 
-Kaynaklar: [Actions fiyatları](https://docs.github.com/en/billing/reference/actions-runner-pricing), [Actions kotası](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Codemagic fiyatları](https://docs.codemagic.io/billing/pricing/), [Codemagic imzalama](https://docs.codemagic.io/yaml-code-signing/signing-ios/), [Apple üyelik karşılaştırması](https://developer.apple.com/support/compare-memberships/), [Geliştirici Modu](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
+Kaynaklar: [Actions fiyatları](https://docs.github.com/en/billing/reference/actions-runner-pricing), [Actions kotası](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Codemagic fiyatları](https://docs.codemagic.io/billing/pricing/), [Codemagic imzalama](https://docs.codemagic.io/yaml-code-signing/signing-ios/), [Apple üyelik karşılaştırması](https://developer.apple.com/support/compare-memberships/), [Sideloadly SSS](https://sideloadly.io/faq.html), [Geliştirici Modu](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
 
 ## Depoya girmeyenler
 Apple parolası, Team ID, sertifika (`.cer`, `.p12`), özel anahtar (`.p8`), provisioning profile ve derleme çıktıları. `.gitignore` bunları tutar, `denetim.mjs` yanlışlıkla eklenirse hata verir.

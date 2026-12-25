@@ -4,6 +4,11 @@ Kodu okuyunca nedeni anlaşılmayan, geri dönüşü pahalı ya da prototipten a
 
 Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **Prototip**.
 
+## 2026-12-26: Mac'siz iPhone denemesi: imzasız IPA ve Sideloadly
+**Neden:** Mac yok, ücretli Apple üyeliği alınmadı.
+**Sonuç:** `ios.mjs derle` arm64 cihaz için imzasız IPA yapar. `ENABLE_DEBUG_DYLIB=NO` ile kod tek dosyada kalır, yeniden imzalama kolaylaşır. Apple hesabı GitHub'a hiç girmez, imza geliştiricinin bilgisayarında atılır.
+**Bekleyen:** Gerçek iPhone'da denenmedi. Mağaza ve TestFlight için bu yol geçmez.
+
 ## 2026-12-26: GitHub'da derleme yalnız elle başlar ve sır taşımaz
 **Neden:** Depo herkese açık; her push'ta derleme gereksiz, imza anahtarı orada durmamalı.
 **Sonuç:** İşlerin yetkisi yalnız okumadır, action'lar commit özetiyle, Godot SHA-512 ile sabittir. iOS imzasız derlenir. Android her seferinde geçici anahtarla imzalanır, APK eskisinin üstüne kurulmaz.

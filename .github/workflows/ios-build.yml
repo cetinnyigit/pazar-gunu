@@ -1,7 +1,7 @@
-# iPhone sürümü derleniyor mu? Yalnız elle başlatılır. Apple hesabı ya da sertifika istemez.
-# Çıkan uygulama imzasızdır, telefona kurulmaz; o yüzden yalnız günlükler saklanır. Kurulum: IOS_SETUP.md
+# Gerçek iPhone (arm64) için imzasız IPA alır. Yalnız elle başlatılır. Apple hesabı ya da sertifika istemez.
+# IPA olduğu gibi kurulmaz; Windows'ta Sideloadly ile kendi Apple hesabınla yeniden imzalanır. Adımlar: IOS_SETUP.md
 # macOS dakikası özel depoda ücretsiz kotadan düşer. Nasıl çalıştırılır: BENIOKU.md "GitHub'da derlemek"
-name: iOS derleme denetimi
+name: iOS deneme IPA'sı
 
 on:
   workflow_dispatch:
@@ -77,14 +77,24 @@ jobs:
         timeout-minutes: 6
         run: node .claude/betik/godot.mjs hepsi 2>&1 | tee "$RUNNER_TEMP/gunluk/sinavlar.log"
 
-      - name: Xcode projesi ve imzasız derleme
+      - name: Xcode projesi, imzasız derleme ve IPA
         timeout-minutes: 12
         run: node .claude/betik/ios.mjs derle 2>&1 | tee "$RUNNER_TEMP/gunluk/ios.log"
 
       - name: Özet
         if: always()
         run: |
-          { echo '### iOS derleme denetimi'; echo '```'; grep -hE '^(GEÇTİ|KALDI|BAK|SONUÇ)' "$RUNNER_TEMP"/gunluk/*.log || echo 'Sonuç satırı yok, günlüklere bak'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '### iOS deneme IPA'"'"'sı'; echo '```'; grep -hE '^(GEÇTİ|KALDI|BAK|SONUÇ)' "$RUNNER_TEMP"/gunluk/*.log || echo 'Sonuç satırı yok, günlüklere bak'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # archive: false dosyayı olduğu gibi, kendi adıyla verir (pazar-gunu-<sürüm>-<kişi>-unsigned.ipa).
+      - name: IPA'yı sakla
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/cikti/*-unsigned.ipa
+          archive: false
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Günlükleri sakla
         if: always()

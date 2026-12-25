@@ -24,7 +24,7 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 - Küçük ekran düzeltildi (`Gorunum.ekran_olcegi`): bir birim bir dp. 240x426 ile 768x1000 arasında sekiz boyda denendi, Mi Note 10 Lite kendi dp ölçüsünde (393x851). Android'in yoğunluk değeri ve güvenli alan gerçek telefonda doğrulanmalı.
 
 ## 7. iş (iOS) için hazır olanlar
-- `node .claude/betik/ios.mjs` Xcode projesini üretir ve denetler; Windows'ta denendi. `derle` ve `cihaz` Mac ister, **yalnız sahte Xcode ile denendi**. Kurulum ve Mac'siz seçenekler `IOS_SETUP.md` içinde.
+- `node .claude/betik/ios.mjs` Xcode projesini üretir ve denetler; Windows'ta denendi. `derle` (imzasız IPA) ve `cihaz` Mac ister, **yalnız sahte Xcode ile denendi**. Mac yok; plan GitHub Actions'ta IPA alıp Windows'ta Sideloadly ile kurmak, adımlar `IOS_SETUP.md` içinde.
 - **Hiçbir şey Xcode'da derlenmedi, iPhone'da açılmadı.** Yerleşim dokuz iPhone boyunda masaüstünde ölçüldü: `godot --path . -s res://test/ekran.gd`.
 - iOS güvenli alanı geç bildirebilir; `oyun.gd` `_process` yalnız iOS'ta her karede bakar (`Gorunum.pay_olc`).
 - Godot kaynağına göre: ses kesintisini ve arka planı motor yönetir, titreşim izin istemez, sessiz anahtarı oyunu susturur. Kayıt `Documents` içindedir, telefonun iCloud yedeğine girer (Android'de yedek kapalı).

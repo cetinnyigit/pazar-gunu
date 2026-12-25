@@ -60,7 +60,7 @@ Sonunda `fark 0` yazmalı. Level verisi ya da prototipin kuralları değişirse 
 
 | İş | Ne verir |
 |---|---|
-| **iOS derleme denetimi** (`ios-build.yml`) | iPhone sürümü derleniyor mu; yalnız günlükler. İmzasızdır, telefona kurulmaz |
+| **iOS deneme IPA'sı** (`ios-build.yml`) | İmzasız IPA ve günlükler. Windows'ta Sideloadly ile imzalanıp kurulur (`IOS_SETUP.md`) |
 | **Android deneme APK'sı** (`android-build.yml`) | Seçilen kişinin hata ayıklama APK'sı ve günlükler |
 
 1. GitHub'da **Actions** sekmesinde soldan işi seç, **Run workflow** de.
@@ -69,7 +69,7 @@ Sonunda `fark 0` yazmalı. Level verisi ya da prototipin kuralları değişirse 
 
 **Önce `main`:** GitHub, "Run workflow" düğmesini yalnız iş dosyası varsayılan dalda (`main`) duruyorsa gösterir. Dosyalar bir kez `main`'e girdikten sonra başka dal da seçilebilir; o zaman seçilen daldaki sürüm çalışır, o dalda da aynı dosya ve betikler bulunmalıdır.
 
-- Depo herkese açıkken standart makineler ücretsizdir, ama GitHub'a giren herkes APK'yı ve günlükleri indirebilir. Depo özel yapılırsa dakikalar depo sahibinin kotasından düşer.
+- Depo herkese açıkken standart makineler ücretsizdir, ama GitHub'a giren herkes APK'yı ve günlükleri indirebilir (IPA için de geçerli). Depo özel yapılırsa dakikalar depo sahibinin kotasından düşer.
 - İmza anahtarı depoda yoktur, her çalıştırmada geçici bir tane üretilir. GitHub'dan inen APK, bilgisayarda alınanın ya da bir önceki indirilenin üstüne kurulmaz; eskisi kaldırılır ve **o sürümün kaydı silinir**.
 - Oyun ekran açılmadan denenir; görüntü, ses ve dokunma sınanmaz.
 - Godot sürümü `.github/godot-kur.sh` içindedir.

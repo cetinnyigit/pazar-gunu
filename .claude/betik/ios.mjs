@@ -1,6 +1,7 @@
 // iPhone paketi: node .claude/betik/ios.mjs [proje|derle|cihaz] [ege|yigit|yayin]
 //   proje  Xcode projesini üretir ve içini denetler. Her bilgisayarda çalışır (olağan iş).
-//   derle  Projeyi imzasız derler. Mac ve Xcode ister; Apple hesabı istemez. Çıkan uygulama telefona kurulmaz.
+//   derle  Gerçek iPhone için imzasız derler ve IPA yapar. Mac ve Xcode ister; Apple hesabı istemez.
+//          IPA olduğu gibi kurulmaz, önce yeniden imzalanır (Windows'ta Sideloadly, bak IOS_SETUP.md).
 //   cihaz  Telefona kurulabilen, imzalı hata ayıklama uygulaması. Mac, Xcode, Xcode'da açık Apple hesabı ve Team ID ister.
 // .claude/yerel.json (depoya girmez): {"gelistirici": "ege", "apple_team": "10 harflik Team ID"}. Team ID APPLE_TEAM_ID ile de verilir.
 // Çıktı depo dışına yazılır: yanındaki pazar-gunu-cikti klasörüne ya da yerel.json içindeki "cikti" yoluna.
@@ -9,12 +10,13 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { machO } from './macho.mjs';
 import { KOK, ANA, dur, yerelOku, profiller, godotBul, surum } from './profil.mjs';
 
 const GODOT = '4.7.2', YER_TUTUCU = 'TEAMIDYOK0', AD = 'PazarGunu', mac = process.platform === 'darwin';
 const arg = process.argv.slice(2), is = ['proje', 'derle', 'cihaz'].includes(arg[0]) ? arg.shift() : 'proje', yerel = yerelOku();
 const sat = (ok, ad, v) => (console.log(`${ok === null ? 'BAK   ' : ok ? 'GEÇTİ ' : 'KALDI '} ${ad}: ${v}`), ok !== false);
-const cal = (k, a, sn = 60) => { const r = spawnSync(k, a, { encoding: 'utf8', timeout: sn * 1000, maxBuffer: 1 << 28 }); return { ok: !r.error && r.status === 0, o: ((r.stdout || '') + (r.stderr || '')).trim() || r.error?.message || '' }; };
+const cal = (k, a, sn = 60, cwd = KOK) => { const r = spawnSync(k, a, { cwd, encoding: 'utf8', timeout: sn * 1000, maxBuffer: 1 << 28 }); return { ok: !r.error && r.status === 0, o: ((r.stdout || '') + (r.stderr || '')).trim() || r.error?.message || '' }; };
 
 // ---- kim ----
 const { hepsi, yayin } = profiller('iOS', 'application/bundle_identifier', ['custom_features']);
@@ -103,18 +105,50 @@ fs.rmSync(app, { recursive: true, force: true });
 // Günlük derleme sürerken yazılır; iş yarıda kesilirse de elde kalır.
 const fd = fs.openSync(gunluk, 'w');
 const d = spawnSync('xcodebuild', ['-project', path.join(klasor, AD + '.xcodeproj'), '-scheme', AD, '-configuration', yap, '-destination', 'generic/platform=iOS', '-derivedDataPath', dd,
-  ...(is === 'cihaz' ? ['-allowProvisioningUpdates'] : ['CODE_SIGNING_ALLOWED=NO']), 'build'], { stdio: ['ignore', fd, fd], timeout: 1800000 });
+  ...(is === 'cihaz' ? ['-allowProvisioningUpdates'] : ['ARCHS=arm64', 'ENABLE_DEBUG_DYLIB=NO', 'CODE_SIGNING_ALLOWED=NO']), 'build'], { stdio: ['ignore', fd, fd], timeout: 1800000 });
 fs.closeSync(fd);
 const x = { ok: !d.error && d.status === 0, o: (oku(gunluk) + (d.error ? '\n' + d.error.message : '')).trim() };
 if (!x.ok || !fs.existsSync(app)) dur(1, `Xcode derleyemedi. Tamamı: ${gunluk}\n` + (x.o.split('\n').filter(l => /error:|No Account|No profiles|FAILED/.test(l)).slice(0, 12).join('\n') || x.o.split('\n').slice(-15).join('\n')));
+if (is === 'derle') ipaYap();
 const gelen = cal('plutil', ['-extract', 'CFBundleIdentifier', 'raw', path.join(app, 'Info.plist')]).o, son = [sat(gelen === kimlik, 'uygulama kimliği', gelen)];
-if (is === 'cihaz') {
-  const im = cal('codesign', ['--verify', '--deep', '--strict', app]);
-  son.push(sat(im.ok, 'imza', im.ok ? 'geçerli' : im.o));
-  const bitis = /<key>ExpirationDate<\/key>\s*<date>([^<]+)/.exec(cal('security', ['cms', '-D', '-i', path.join(app, 'embedded.mobileprovision')]).o)?.[1];
-  son.push(sat(!!bitis, 'telefonda çalışma süresi', bitis ? bitis + ' tarihine kadar' : 'imza profili okunamadı'));
-}
+const im = cal('codesign', ['--verify', '--deep', '--strict', app]);
+son.push(sat(im.ok, 'imza', im.ok ? 'geçerli' : im.o));
+const bitis = /<key>ExpirationDate<\/key>\s*<date>([^<]+)/.exec(cal('security', ['cms', '-D', '-i', path.join(app, 'embedded.mobileprovision')]).o)?.[1];
+son.push(sat(!!bitis, 'telefonda çalışma süresi', bitis ? bitis + ' tarihine kadar' : 'imza profili okunamadı'));
 if (son.includes(false)) dur(1, 'Uygulama beklenen gibi değil.');
 console.log(app);
-if (is === 'cihaz') console.log(`Kurmak için: xcrun devicectl list devices, sonra xcrun devicectl device install app --device <kimlik> "${app}"`);
-console.log(is === 'cihaz' ? 'SONUÇ: GEÇTİ. Telefonda denenmedi.' : 'SONUÇ: GEÇTİ. İmzasız derlendi; telefona kurulmaz.');
+console.log(`Kurmak için: xcrun devicectl list devices, sonra xcrun devicectl device install app --device <kimlik> "${app}"`);
+console.log('SONUÇ: GEÇTİ. Telefonda denenmedi.');
+
+// ---- imzasız IPA ----
+// Standart yapı: kökte yalnız Payload/, içinde tek .app. Denetim, arşivden yeniden açılan kopyada yapılır.
+function ipaYap() {
+  const ipa = path.join(path.dirname(klasor), `pazar-gunu-${surum}-${kim}-unsigned.ipa`), hazir = path.join(klasor, 'ipa'), acik = path.join(klasor, 'ipa-denetim');
+  for (const y of [ipa, hazir, acik]) fs.rmSync(y, { recursive: true, force: true });
+  fs.mkdirSync(path.join(hazir, 'Payload'), { recursive: true }); fs.mkdirSync(acik);
+  for (const [k, a, c] of [['ditto', [app, path.join(hazir, 'Payload', AD + '.app')]], ['zip', ['-q', '-r', '-y', '-X', ipa, 'Payload'], hazir], ['unzip', ['-q', ipa, '-d', acik]]]) {
+    const s = cal(k, a, 300, c); if (!s.ok) dur(1, `IPA yapılamadı (${k}): ${s.o}`);
+  }
+  const kok = fs.readdirSync(acik), ic2 = kok.includes('Payload') ? fs.readdirSync(path.join(acik, 'Payload')) : [], u = path.join(acik, 'Payload', ic2[0] || '');
+  if (!sat(kok.join() === 'Payload' && ic2.length === 1 && ic2[0].endsWith('.app'), 'IPA yapısı', `${kok.join(', ')}/ içinde ${ic2.join(', ')}`)) dur(1, 'IPA standart yapıda değil.');
+  const js = cal('plutil', ['-convert', 'json', '-o', '-', path.join(u, 'Info.plist')]);
+  let i = {}; try { i = JSON.parse(js.o); } catch { dur(1, 'IPA içindeki Info.plist okunamadı: ' + js.o); }
+  const yollar = fs.readdirSync(u, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => path.join(f.parentPath, f.name));
+  const ikili = yollar.map(f => ({ ad: path.relative(u, f), m: machO(fs.readFileSync(f)) })).filter(x => x.m), ana = ikili.find(x => x.ad === i.CFBundleExecutable), m = ana?.m || {};
+  const var_ = a => fs.existsSync(path.join(u, a)), lipo = ana ? cal('lipo', ['-archs', path.join(u, ana.ad)]).o : '';
+  const kotu = ikili.filter(x => x.m.fat || x.m.mimari !== 'arm64' || x.m.platform !== 'iOS' || x.m.sifreli || (!x.m.imzali && x.m.yer < 16)), ek = ['PlugIns', 'Extensions', 'Watch'].filter(var_), dylib = ikili.filter(x => x.ad.endsWith('.dylib')).map(x => x.ad);
+  const s = [
+    ['IPA kimliği', i.CFBundleIdentifier === kimlik && i.CFBundleDisplayName === gorunen, `${i.CFBundleIdentifier}, ${i.CFBundleDisplayName}`],
+    ['cihaz hedefi', i.DTPlatformName === 'iphoneos' && (i.CFBundleSupportedPlatforms || []).join() === 'iPhoneOS' && (i.UIDeviceFamily || []).join() === '1', `${i.DTPlatformName}, iOS ${i.MinimumOSVersion} ve üstü`],
+    ['çalıştırılabilir dosya', m.tur === 2 && (process.platform === 'win32' || !!(fs.statSync(path.join(u, ana.ad)).mode & 0o111)), i.CFBundleExecutable],
+    ['mimari', ikili.length > 0 && !kotu.length && lipo === 'arm64', ikili.map(x => `${x.ad}: ${x.m.fat ? 'çok mimarili' : `${x.m.mimari}, ${x.m.platform} ${x.m.enDusuk}`}`).join('; ')],
+    ['yeniden imzalanabilirlik', !!ana && !kotu.length && !ek.length && !dylib.length && !var_('embedded.mobileprovision'), `${ikili.some(x => x.m.sifreli) ? 'şifreli' : 'şifresiz'}, imza kaydı ${m.imzali ? 'var' : `yok, yeri ${m.yer} bayt`}, eklenti ${ek.join(', ') || 'yok'}, ayrı dylib ${dylib.join(', ') || 'yok'}`],
+    ['oyun paketi', var_(AD + '.pck') && fs.readFileSync(path.join(u, AD + '.pck')).equals(fs.readFileSync(pck)), AD + '.pck, projedekiyle aynı'],
+    ['ikon ve açılış', var_('Assets.car') && yollar.some(f => f.includes('.storyboardc')), 'Assets.car, açılış ekranı'],
+  ].map(b => sat(b[1], b[0], b[2]));
+  for (const y of [hazir, acik]) fs.rmSync(y, { recursive: true, force: true });
+  if (s.includes(false)) { fs.rmSync(ipa, { force: true }); dur(1, 'IPA beklenen gibi değil, silindi.'); }
+  console.log(`${ipa} (${(fs.statSync(ipa).size / 1e6).toFixed(0)} MB)`);
+  console.log('SONUÇ: GEÇTİ. İmzasız IPA hazır; yeniden imzalanmadı, iPhone\'da denenmedi.');
+  process.exit(0);
+}

@@ -17,6 +17,8 @@ static var kis = 0.0
 static var ekran_boyu = 844.0
 ## Ekranda bir birime düşen piksel. 0 ise telefona sorulur.
 static var yogunluk = 0.0
+## Çentik ve alt çubuk payı, ekran boyuna oranla: x üstte, y altta.
+static var pay = Vector2()
 ## Yerleşim bundan dar ya da kısa ekrana sığmaz; öyle ekranda her şey birlikte küçülür.
 const EN_KUCUK = Vector2(320, 568)
 
@@ -43,6 +45,21 @@ static func ekran_olcegi(piksel):
 		# Android'de ekran ölçeği yuvarlanmış gelir (2,75 yerine 2), doğrusu nokta yoğunluğundan bulunur.
 		yogunluk = DisplayServer.screen_get_dpi() / 160.0 if OS.get_name() == "Android" else DisplayServer.screen_get_scale()
 	return maxf(0.1, minf(yogunluk, minf(piksel.x / EN_KUCUK.x, piksel.y / EN_KUCUK.y)))
+
+
+## Telefonun çentik ve alt çubuk payını okur; değiştiyse true verir. Bilgisayarda pay yoktur.
+static func pay_olc():
+	if not OS.has_feature("mobile"):
+		return false
+	var g = DisplayServer.get_display_safe_area()
+	var e = DisplayServer.screen_get_size()
+	if e.y <= 0 or g.size.y <= 0:
+		return false
+	var yeni = Vector2(g.position.y, e.y - g.position.y - g.size.y) / e.y
+	if yeni.is_equal_approx(pay):
+		return false
+	pay = yeni
+	return true
 
 
 ## Prototipteki max-height kuralları.

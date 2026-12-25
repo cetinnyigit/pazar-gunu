@@ -266,14 +266,9 @@ func olc():
 		get_window().content_scale_factor = olcegi
 	var b = get_viewport_rect().size
 	Gorunum.ekran_boyu = b.y
-	var ust = 8.0
-	var alt = 8.0
-	if OS.has_feature("mobile"):
-		var g = DisplayServer.get_display_safe_area()
-		var e = DisplayServer.screen_get_size()
-		if e.y > 0 and g.size.y > 0:
-			ust = maxf(8.0, g.position.y * b.y / e.y)
-			alt = maxf(8.0, (e.y - g.position.y - g.size.y) * b.y / e.y)
+	Gorunum.pay_olc()
+	var ust = maxf(8.0, Gorunum.pay.x * b.y)
+	var alt = maxf(8.0, Gorunum.pay.y * b.y)
 	var en = minf(b.x, 520.0)
 	var c = maxf(33.0, floor(minf(minf((en - 42) / 6.0, (b.y - ust - alt - 208) / 9.25), 72.0)))
 	var w = maxf(c * 6 + 20, minf(en - 20, 350.0))
@@ -344,6 +339,9 @@ func dalga(sure, durgun = 0.25):
 func _process(d):
 	d = minf(d, 0.5)
 	sn += d
+	# iPhone güvenli alanı pencere kurulduktan sonra bildirebilir; ekran boyu değişmediği için ayrıca bakılır.
+	if OS.has_feature("ios") and Gorunum.pay_olc():
+		olc()
 	if pencere != null:
 		pencere.t += d
 	if ekran != "level":

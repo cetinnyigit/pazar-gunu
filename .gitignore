@@ -2,3 +2,17 @@
 android/
 *.apk
 *.aab
+
+# Makineye ve kişiye özel
+.claude/settings.local.json
+.claude/yerel.json
+.claude/worktrees/
+.claude/agent-memory-local/
+CLAUDE.local.md
+
+# İmza ve gizli dosyalar
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env

@@ -1,0 +1,3 @@
+# Godot bu dosyalari LF ile yazar; Windows'ta CRLF'e cevrilirse her ice aktarmada degismis gorunurler.
+*.import text eol=lf
+*.uid text eol=lf

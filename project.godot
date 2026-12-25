@@ -11,6 +11,8 @@ config_version=5
 [application]
 
 config/name="Pazar Günü"
+config/name.ege="Pazar Günü Ege"
+config/name.yigit="Pazar Günü Yiğit"
 config/version="0.1.0"
 config/quit_on_go_back=false
 run/main_scene="res://ekran/oyun.tscn"

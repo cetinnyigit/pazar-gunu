@@ -29,4 +29,5 @@ yaz('JDK', jdk, jd.length ? `PATH ve JAVA_HOME'da yok; ~/.jdks içinde: ${jd.joi
 const sdk = [process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT, win ? path.join(process.env.LOCALAPPDATA || '', 'Android/Sdk') : path.join(ev, process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')].find(k => k && fs.existsSync(k));
 yaz('Android SDK', sdk && 'platform: ' + (liste(path.join(sdk, 'platforms')).join(', ') || '-') + ' | build-tools: ' + (liste(path.join(sdk, 'build-tools')).join(', ') || '-'));
 yaz('adb', calis('adb', ['--version']) || (sdk && fs.existsSync(path.join(sdk, 'platform-tools')) && 'SDK içinde'), 'telefonda deneme için gerekir');
+if (process.platform === 'darwin') yaz('Xcode', calis('xcodebuild', ['-version']), 'iPhone derlemesi için gerekir');
 yaz('export_presets.cfg', fs.existsSync(path.join(KOK, 'export_presets.cfg')) && 'depoda', 'dışa aktarma ayarı henüz yapılmamış');

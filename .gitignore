@@ -2,6 +2,9 @@
 android/
 *.apk
 *.aab
+*.ipa
+*.xcarchive
+*.xcodeproj/
 
 # Makineye ve kişiye özel
 .claude/settings.local.json
@@ -15,4 +18,9 @@ CLAUDE.local.md
 *.jks
 *.p12
 *.mobileprovision
+*.provisionprofile
+*.p8
+*.cer
+*.certSigningRequest
+export_credentials.cfg
 .env

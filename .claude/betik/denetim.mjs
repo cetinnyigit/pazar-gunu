@@ -34,12 +34,14 @@ for (const f of pro) hata.push(`${f} prototip/ değiştirilmez`);
 
 // Depoya girmemesi gerekenler
 for (const f of hepsi) {
-  if (/\.(keystore|jks|p12|p8|mobileprovision|apk|aab)$|(^|\/)(export_credentials\.cfg|\.env[^/]*|google-services\.json)$|^\.godot\/|settings\.local\.json$|^\.claude\/yerel\.json$/i.test(f)) hata.push(`${f} depoya girmez`);
+  if (/\.(keystore|jks|p12|p8|cer|certSigningRequest|mobileprovision|provisionprofile|apk|aab|ipa)$|(^|\/)(export_credentials\.cfg|\.env[^/]*|google-services\.json)$|^\.godot\/|settings\.local\.json$|^\.claude\/yerel\.json$/i.test(f)) hata.push(`${f} depoya girmez`);
   if (/\.(gd|js|mjs|json|md|cfg|godot|tscn)$/.test(f) && !f.startsWith('prototip/') && fs.statSync(path.join(KOK, f)).size < 1e6) {
     const m = /[A-Za-z]:[\\/]+Users[\\/]+[\w.-]+|\/(?:Users|home)\/[a-z][\w.-]+\//.exec(oku(f)); if (m) hata.push(`${f} kişisel yol içeriyor: ${m[0]}`);
     if (/-----BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|AIza[\w-]{35}|gh[pousr]_\w{36}|sk-ant-[\w-]{20}/.test(oku(f))) hata.push(`${f} gizli anahtar gibi duran bir şey içeriyor`);
   }
 }
+// Apple Team ID kişiye özeldir; profilde yer tutucu durur, gerçeği yerel.json'dan gelir.
+for (const m of oku('export_presets.cfg').matchAll(/app_store_team_id="(.*)"/g)) if (m[1] !== 'TEAMIDYOK0') hata.push('export_presets.cfg gerçek Team ID içeriyor, TEAMIDYOK0 olmalı');
 // .import ve .uid eşleri
 const kume = new Set(hepsi);
 for (const f of gd) if (!kume.has(f + '.uid')) bak.push(`${f}.uid yok; Godot ile içe aktarınca oluşur, depoya eklenir`);

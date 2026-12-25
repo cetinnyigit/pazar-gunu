@@ -4,6 +4,11 @@ Kodu okuyunca nedeni anlaşılmayan, geri dönüşü pahalı ya da prototipten a
 
 Biçim: `## tarih: karar`, sonra **Neden**, **Sonuç** ve prototipten farksa **Prototip**.
 
+## 2026-12-26: iOS profilleri Android ile aynı adları kullanır
+**Neden:** İki mağazada ve iki geliştiricide tek ad düzeni kalsın.
+**Sonuç:** Kimlikler ve görünen adlar Android'dekilerle aynıdır; Apple tarafında alınabildikleri doğrulanmadı, geçicidir. Görünen ad `project.godot` içindeki `config/name.ege` ve `config/name.yigit` ile gelir, çünkü iOS profilinde ad alanı yoktur. Profildeki `TEAMIDYOK0` yer tutucudur (Godot boş bırakmaz); gerçek Team ID `.claude/yerel.json` içinden gelir. Yayın kimliği kişisel hesapla kurulmaz, o hesaba bağlanabilir. Yalnız iPhone hedeflenir; iPad'de iPhone görünümüyle açılır.
+**Bekleyen:** Stüdyo adı belirlenince iki platformda birlikte değişir.
+
 ## 2026-12-26: Android paket adları
 **Neden:** İki geliştiricinin deneme sürümü aynı telefonda, birbirinin kaydını silmeden durmalı.
 **Sonuç:** Yayın `com.pazargunu.oyun` ("Android" profili), denemeler `com.pazargunu.oyun.ege` ve `com.pazargunu.oyun.yigit`. Telefonda ayırt edilsin diye görünen adları "Pazar Günü Ege" ve "Pazar Günü Yiğit". Ortak bir ayar üç profilde birden değiştirilir; `apk.mjs` ayrılan profili kabul etmez.

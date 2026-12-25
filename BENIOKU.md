@@ -28,6 +28,7 @@ Yalnız editörden çalıştırınca açıktır, mağaza sürümünde kapanır.
 | `veri/` | Kaydın yazılıp okunması, Türkçe metinler, haritadaki yerler, çırak yazıları, ürün renkleri |
 | `ses/` | Efektler, pazarcı sesleri, şehir müzikleri |
 | `test/` | Kuralların prototiple aynı olduğunu denetleyen sınav |
+| `ios/` | iPhone ikonu ve boş açılış resmi; yalnız iOS paketine girer (kurulum: `IOS_SETUP.md`) |
 | `arac/` | Çizim, ses ve levelleri prototipten yeniden aktaran betikler |
 
 ## Var olanlar

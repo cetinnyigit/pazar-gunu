@@ -9,7 +9,7 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 |---|---|---|---|
 | | | | |
 
-## Durum (2026-12-25)
+## Durum (2026-12-26)
 - 1-5. işler bitti, 6. iş (Android paketi) sürüyor: hata ayıklama APK'sı alındı, içeriği ve imzası doğrulandı. **Gerçek telefonda henüz denenmedi.**
 - Godot'suz denetimler geçiyor: eşlik fark 0 (30 oyun, 1047 durum), 100 level ve kural sabitleri prototiple aynı.
 - Godot 4.7.2 ile bütün sınavlar geçti: içe aktarma, `esitlik.gd` fark 0, `kayit.gd` hata 0, açılış.
@@ -22,6 +22,13 @@ Yeni oturum buradan başlar. Yalnız **şu anki** durum yazılır; biten iş sil
 - `oyun.gd` `_notification` arka plana geçişi işliyor, geri dönüşü (`APPLICATION_RESUMED`) işlemiyor. Aramadan sonra ses telefonda denenmeli.
 - Üç katman her karede yeniden çiziliyor (`oyun.gd` `_process`), durgun ekranda da. Telefonda ölçülmeden değiştirilmesin.
 - Küçük ekran düzeltildi (`Gorunum.ekran_olcegi`): bir birim bir dp. 240x426 ile 768x1000 arasında sekiz boyda denendi, Mi Note 10 Lite kendi dp ölçüsünde (393x851). Android'in yoğunluk değeri ve güvenli alan gerçek telefonda doğrulanmalı.
+
+## 7. iş (iOS) için hazır olanlar
+- `node .claude/betik/ios.mjs` Xcode projesini üretir ve denetler; Windows'ta denendi. `derle` ve `cihaz` Mac ister, **yalnız sahte Xcode ile denendi**. Kurulum ve Mac'siz seçenekler `IOS_SETUP.md` içinde.
+- **Hiçbir şey Xcode'da derlenmedi, iPhone'da açılmadı.** Yerleşim dokuz iPhone boyunda masaüstünde ölçüldü: `godot --path . -s res://test/ekran.gd`.
+- iOS güvenli alanı geç bildirebilir; `oyun.gd` `_process` yalnız iOS'ta her karede bakar (`Gorunum.pay_olc`).
+- Godot kaynağına göre: ses kesintisini ve arka planı motor yönetir, titreşim izin istemez, sessiz anahtarı oyunu susturur. Kayıt `Documents` içindedir, telefonun iCloud yedeğine girer (Android'de yedek kapalı).
+- iOS ikonu ve boş açılış resmi `ios/` klasöründedir (`.gdignore`, pakete girmez). İkonu `arac/aktar.mjs` yazar.
 
 ## Bilgisayarı hazırlamak
 `node .claude/betik/ortam.mjs` neyin eksik olduğunu söyler.

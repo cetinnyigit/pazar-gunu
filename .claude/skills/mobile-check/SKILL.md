@@ -30,7 +30,9 @@ Yayın paketi arm64-v8a içerir, hedef API düzeyi Play'in o günkü koşulunu k
 1. Level ortasında ana ekrana geç, 1 dakika bekle, dön. 2. Arama gelsin; ses dönüyor mu? 3. Son uygulamalardan kapat, aç; tezgâh duruyor mu? 4. Her pencerede geri tuşu. 5. Zincir gösterisi, harita kaydırma, konfeti akıcı mı? 6. 15 dakika oyunda ısınma ve pil. 7. Sessiz mod, kulaklık. 8. Telefonun hareketi azalt ayarı.
 
 ## 5. iOS
-Mac ve Xcode ister; Windows'ta yapılamaz. Yapılmadıysa öyle yaz.
+- `node .claude/betik/ios.mjs` (her bilgisayarda): Xcode projesini depo dışına üretir; kimlik, ad, yön, izin, ikon, imzalama ayarı ve oyun dosyalarını denetler.
+- `"<godot>" --path . -s res://test/ekran.gd` (pencere açar): dokuz iPhone boyunda çentik ve alt çubuk paylarıyla yerleşim; `hata 0` yazmalı. Sonuna `-- <klasör>` eklenirse ekran görüntülerini yazar.
+- `ios.mjs derle` ve `ios.mjs cihaz` Mac ve Xcode ister. Windows'ta ÇALIŞTIRILAMADI yaz. Kurulum ve telefonda bakılacaklar `IOS_SETUP.md` içindedir.
 
 ## Rapor
 Hazır / eksik / telefonda denenmeli. Telefon yokken telefon sonucu yazılmaz. Akıcılık şikâyeti varsa `performance-engineer`.

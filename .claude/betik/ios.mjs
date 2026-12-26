@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { machO } from './macho.mjs';
+import { pbxHata } from './pbx.mjs';
 import { KOK, ANA, dur, yerelOku, profiller, godotBul, surum } from './profil.mjs';
 
 const GODOT = '4.7.2', YER_TUTUCU = 'TEAMIDYOK0', AD = 'PazarGunu', mac = process.platform === 'darwin';
@@ -61,7 +62,8 @@ if (r.status !== 0 || hata.length || !fs.existsSync(pbx) || !fs.existsSync(pck))
 
 const oku = f => fs.readFileSync(f, 'utf8'), degis = (f, fn) => fs.writeFileSync(f, fn(oku(f)));
 // Profildeki yer tutucunun yerine gerçek Team ID. Yoksa boş kalır, takım Xcode'da elle seçilir.
-degis(pbx, t => t.replaceAll(`DEVELOPMENT_TEAM = ${YER_TUTUCU};`, `DEVELOPMENT_TEAM = ${team || '""'};`).replaceAll(YER_TUTUCU, team));
+// Boş değer "" yazılır; "DevelopmentTeam = ;" Xcode'un projeyi hiç açamamasına yol açar.
+degis(pbx, t => t.replaceAll(`= ${YER_TUTUCU};`, `= ${team || '""'};`).replaceAll(YER_TUTUCU, team));
 degis(path.join(ic, 'export_options.plist'), t => t.replaceAll(YER_TUTUCU, team));
 // Godot kamera, mikrofon ve fotoğraf açıklamasını boş da olsa yazar. Oyun hiçbirini kullanmaz.
 const plist = path.join(ic, AD + '-Info.plist');
@@ -82,7 +84,9 @@ const lib = fs.readdirSync(klasor).concat(fs.readdirSync(ic)).filter(f => f.ends
 const paket = fs.readFileSync(pck), disi = /^(test|arac|prototip|ios)\//;
 const depo = cal('git', ['-C', KOK, 'ls-files']).o.split(/\r?\n/).filter(f => !disi.test(f) && !f.startsWith('.'));
 const gerek = depo.filter(f => /\.(import|gd|json)$/.test(f)).map(f => f.replace(/\.gd$/, '.gdc')), eksik = gerek.filter(f => !paket.includes(f));
+const bozuk = pbxHata(p);
 const bak = [
+  ['proje dosyası', !bozuk, bozuk || 'baştan sona okundu'],
   ['kimlik', alan('PRODUCT_BUNDLE_IDENTIFIER') === kimlik, alan('PRODUCT_BUNDLE_IDENTIFIER')],
   ['ad', !!gorunen && alan('INFOPLIST_KEY_CFBundleDisplayName') === gorunen && diller.every(f => !/DisplayName/.test(oku(f)) || oku(f).includes(`"${gorunen}"`)), gorunen],
   ['sürüm', alan('MARKETING_VERSION') === surum, alan('MARKETING_VERSION')],
